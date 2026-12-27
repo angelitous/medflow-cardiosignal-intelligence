@@ -172,13 +172,13 @@ def inspect(path):
         for channel_index, definition in enumerate(definitions):
             channel_path = location + f".ChannelDefinitionSequence[{channel_index}]"
             expected_channel = CHANNELS[channel_index] if channel_index < len(CHANNELS) else None
-            source = code_item(getattr(definition, "ChannelSourceSequence", None))
-            code_ok = source is not None and expected_channel is not None
+            channel_source = code_item(getattr(definition, "ChannelSourceSequence", None))
+            code_ok = channel_source is not None and expected_channel is not None
             if code_ok:
                 code_ok = (
-                    as_string(getattr(source, "CodeValue", "")) == expected_channel[0]
-                    and as_string(getattr(source, "CodingSchemeDesignator", "")) == "SCPECG"
-                    and as_string(getattr(source, "CodingSchemeVersion", "")) == "1.3"
+                    as_string(getattr(channel_source, "CodeValue", "")) == expected_channel[0]
+                    and as_string(getattr(channel_source, "CodingSchemeDesignator", "")) == "SCPECG"
+                    and as_string(getattr(channel_source, "CodingSchemeVersion", "")) == "1.3"
                 )
             code_identity_matches = code_identity_matches and code_ok
             add(checks, f"GROUP_{index}_CHANNEL_{channel_index}_SOURCE_IDENTITY",
