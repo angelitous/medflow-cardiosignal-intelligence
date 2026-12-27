@@ -16,6 +16,9 @@
         5,
         37,
         92,
+        93,
+        94,
+        95,
         97,
         98,
         99
@@ -440,6 +443,610 @@
     "The documented channel sources use SCPECG coding scheme version 1.3. Preserve these source codes; do not apply the Phase 5D MDC-only CID 3001 fixture subset as a universal gate.",
     "The documented filter values are selectable/configurable alternatives, not proof of the filters active on a specific acquired instance.",
     "The documented 4.88 uV sensitivity and correction factor are conversion metadata, not a traceable physical calibration certificate or an independent measurement of the device.",
-    "No raw vendor waveform samples, external parser comparison, hardware metrology, diagnostic-quality assessment or clinical validation are established by this profile."
+    "No raw vendor waveform samples, external parser comparison, hardware metrology, diagnostic-quality assessment or clinical validation are established by this profile.",
+    "The manufacturer-documented coded-value inventory is limited to Table A-12 of DOC3354165 Rev. 1; it is not a complete release of SCPECG, SCT or UCUM and is not a universal allow-list.",
+    "The Concept Name Code Sequence table publishes the same SCPECG code identity 2:15880 with two different Code Meanings and formula conditions; automated resolution returns an ambiguity requiring review.",
+    "Six SCPECG rows appear before the Measurement Units Code Sequence rows without a sequence name or tag in the source table; they are retained as unscoped evidence and excluded from automatic code resolution.",
+    "A code not found in this manufacturer's documented inventory is not thereby invalid under DICOM or its coding scheme."
+  ],
+  "manufacturer_documented_coded_value_sets": [
+    {
+      "set_id": "ge-mac5-channel-source-sequence",
+      "sequence_name": "Channel Source Sequence",
+      "sequence_tag": "003A0208",
+      "role": "CHANNEL_SOURCE",
+      "context_status": "EXPLICIT_SEQUENCE_CONTEXT",
+      "source_pages": [
+        92,
+        98
+      ],
+      "entries": [
+        {
+          "code_value": "5.6.3-9-1",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "I",
+          "condition": null,
+          "source_comment": "Lead I",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-2",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "II",
+          "condition": null,
+          "source_comment": "Lead II",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-61",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "III",
+          "condition": null,
+          "source_comment": "Lead III",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-62",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "aVR",
+          "condition": null,
+          "source_comment": "Lead aVR",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-63",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "aVL",
+          "condition": null,
+          "source_comment": "Lead aVL",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-64",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "aVF",
+          "condition": null,
+          "source_comment": "Lead aVF",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-3",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V1",
+          "condition": null,
+          "source_comment": "Lead V1",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-4",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V2",
+          "condition": null,
+          "source_comment": "Lead V2",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-5",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V3",
+          "condition": null,
+          "source_comment": "Lead V3",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-6",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V4",
+          "condition": null,
+          "source_comment": "Lead V4",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-7",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V5",
+          "condition": null,
+          "source_comment": "Lead V5",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-8",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V6",
+          "condition": null,
+          "source_comment": "Lead V6",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-9",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V7",
+          "condition": null,
+          "source_comment": "Lead V7",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-66",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V8",
+          "condition": null,
+          "source_comment": "Lead V8",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-67",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V9",
+          "condition": null,
+          "source_comment": "Lead V9",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-11",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V3R",
+          "condition": null,
+          "source_comment": "Lead V3R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-12",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V4R",
+          "condition": null,
+          "source_comment": "Lead V4R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-13",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V5R",
+          "condition": null,
+          "source_comment": "Lead V5R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-14",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V6R",
+          "condition": null,
+          "source_comment": "Lead V6R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-15",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V7R",
+          "condition": null,
+          "source_comment": "Lead V7R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-68",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V8R",
+          "condition": null,
+          "source_comment": "Lead V8R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-69",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "V9R",
+          "condition": null,
+          "source_comment": "Lead V9R",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-75",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "A1",
+          "condition": null,
+          "source_comment": "Lead A1",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-76",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "A2",
+          "condition": null,
+          "source_comment": "Lead A2",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-77",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "A3",
+          "condition": null,
+          "source_comment": "Lead A3",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-78",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "A4",
+          "condition": null,
+          "source_comment": "Lead A4",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-70",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": "1.3",
+          "code_meaning": "D",
+          "condition": null,
+          "source_comment": "Lead D",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    {
+      "set_id": "ge-mac5-concept-name-code-sequence",
+      "sequence_name": "Concept Name Code Sequence",
+      "sequence_tag": "0040A043",
+      "role": "CONCEPT_NAME",
+      "context_status": "EXPLICIT_SEQUENCE_CONTEXT",
+      "source_pages": [
+        93
+      ],
+      "entries": [
+        {
+          "code_value": "5.6.3-9-71",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "A",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-72",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "J",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-16",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "X",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-17",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "Y",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-18",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "Z",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.6.3-9-65",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "-aVR",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "271649006",
+          "coding_scheme_designator": "SCT",
+          "coding_scheme_version": null,
+          "code_meaning": "Systolic blood pressure",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "271650006",
+          "coding_scheme_designator": "SCT",
+          "coding_scheme_version": null,
+          "code_meaning": "Diastolic blood pressure",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.2.5-1",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "Ventricular Heart rate",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.2.5-3",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "Atrial Heart rate",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.13.5-7",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "PR Interval",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.13.5-9",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QRS Duration",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.13.5-11",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QT Interval",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.2.1-3",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "RR Interval",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.2.5-5",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QTc Interval",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "2:15880",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QTc Bazett",
+          "condition": "Used when QTc Bazett formula is used for correction",
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "2:15880",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QTc Framingham",
+          "condition": "Used when QTc Framingham formula is used for correction",
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "2:15882",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QTc Fridericia",
+          "condition": "Used when QTc Fridericia formula is used for correction",
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-11",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "P Axis",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-13",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "R Axis",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-15",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "T Axis",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    {
+      "set_id": "ge-mac5-unscoped-annex-a12-rows",
+      "sequence_name": "Unscoped code rows; sequence tag not identified in source table",
+      "sequence_tag": null,
+      "role": "UNSCOPED",
+      "context_status": "NOT_IDENTIFIED",
+      "source_pages": [
+        94
+      ],
+      "entries": [
+        {
+          "code_value": "5.10.3-1",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "P Onset",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-2",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "P Offset",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-3",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QRS Onset",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-4",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "QRS Offset",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.3-5",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "T Offset",
+          "condition": null,
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "5.10.1.2",
+          "coding_scheme_designator": "SCPECG",
+          "coding_scheme_version": null,
+          "code_meaning": "Pacemaker Spike",
+          "condition": "Present only if Pace markers are enabled",
+          "source_comment": null,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    {
+      "set_id": "ge-mac5-measurement-units-code-sequence",
+      "sequence_name": "Measurement Units Code Sequence",
+      "sequence_tag": "004008EA",
+      "role": "MEASUREMENT_UNITS",
+      "context_status": "EXPLICIT_SEQUENCE_CONTEXT",
+      "source_pages": [
+        94
+      ],
+      "entries": [
+        {
+          "code_value": "{H.B.}/min",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": null,
+          "code_meaning": "heart beats per minute",
+          "condition": null,
+          "source_comment": "Heart Rate measurement",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "ms",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": null,
+          "code_meaning": "milliseconds",
+          "condition": null,
+          "source_comment": "Unit of measurement for Global intervals and related measurements",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "deg",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": null,
+          "code_meaning": "degrees",
+          "condition": null,
+          "source_comment": "Unit of measurement for Global Axis measurements (P Axis; R Axis; T Axis)",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "code_value": "mmHg",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": null,
+          "code_meaning": "millimeters Hg",
+          "condition": null,
+          "source_comment": "Unit of measurement for blood pressure measurements",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    {
+      "set_id": "ge-mac5-channel-sensitivity-units-sequence",
+      "sequence_name": "Channel Sensitivity Units Sequence",
+      "sequence_tag": "003A0211",
+      "role": "CHANNEL_SENSITIVITY_UNITS",
+      "context_status": "EXPLICIT_SEQUENCE_CONTEXT",
+      "source_pages": [
+        95,
+        98
+      ],
+      "entries": [
+        {
+          "code_value": "uV",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": "1.4",
+          "code_meaning": "microvolt",
+          "condition": null,
+          "source_comment": "Unit of measurement for Channel Sensitivity",
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    }
   ]
 }
