@@ -16,8 +16,6 @@
     "iodValidation",
     "clinicalInterpretation",
     "waveformAnnotations",
-    "annotationAssessment",
-    "waveformAnnotations",
     "annotationAssessment"
   ],
   "properties": {
