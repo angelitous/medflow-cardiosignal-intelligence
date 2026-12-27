@@ -103,9 +103,9 @@ async function main() {
       assert.equal(dump.status, 0, record.id + ": DCMTK dcmdump structural read");
       assert.ok(!/Dataset not in ascending tag order/i.test(dump.output), record.id + ": DCMTK detected out-of-order tags.");
       if (record.id === "core-waveform-baseline") {
-        assert.match(dump.output, /\\(003a,0208\\)\\s+SQ/i, "DCMTK should display the Channel Source Sequence element in the baseline.");
+        assert.match(dump.output, /\(003a,0208\)\s+SQ/i, "DCMTK should display the Channel Source Sequence element in the baseline.");
       } else {
-        assert.doesNotMatch(dump.output, /\\(003a,0208\\)\\s+SQ/i, "Missing-source fixture should not contain an encoded Channel Source Sequence element.");
+        assert.doesNotMatch(dump.output, /\(003a,0208\)\s+SQ/i, "Missing-source fixture should not contain an encoded Channel Source Sequence element.");
       }
       external.push({
         fixture: record.id,
