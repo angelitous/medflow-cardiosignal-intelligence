@@ -37,3 +37,8 @@ See [metrology reference protocol](docs/validation/metrology-reference-protocol.
 This increment adds explicit uncertainty propagation (with stated independence/correlation assumptions), measurement-reference comparisons without pass/fail decisions, ideal quantization estimates, FIR magnitude/phase evaluation, and symmetric-FIR group-delay inspection. Numeric-sequence guards accept arrays and numeric typed arrays while excluding DataView.
 
 These are software reference calculations only. They do not calibrate physical ECG devices, characterize unknown analog filters, establish device acceptance limits, or validate clinical performance. See [device characterization protocol](docs/validation/device-characterization-protocol.md) and [ADR-0003](docs/adr/ADR-0003-measurement-uncertainty-and-filter-characterization.md).
+## v0.3 — DICOM Waveform Data value decoder
+
+This increment decodes one already-parsed DICOM Waveform Sequence multiplex group's Waveform Data value. It supports linear SB/UB/SS/US/SL/UL/SV/UV representations, explicit transfer-syntax endianness, channel de-interleaving, stored-bit range checks, raw-value SHA-256, per-channel calibration metadata, UCUM voltage conversion, padding masks, and channel skew/status/filter provenance.
+
+It is not a DICOM Part 10 parser or IOD conformance validator. MB/AB companding, compressed transfer syntax handling, physical device verification, automatic channel alignment, and clinical interpretation are not implemented. See [DICOM Waveform decoder protocol](docs/validation/dicom-waveform-decoder-protocol.md).

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/dicom-waveform-multiplex.schema.json",
+  "title": "CardioSignal Parsed DICOM Waveform Multiplex Input",
+  "description": "Metadata envelope for one already-parsed DICOM Waveform Sequence item. Does not represent a complete DICOM Part 10 file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["number_of_waveform_channels", "number_of_waveform_samples", "sampling_frequency_hz", "waveform_bits_allocated", "waveform_bits_stored", "waveform_sample_interpretation", "little_endian", "channel_definitions"],
+  "properties": {
+    "number_of_waveform_channels": { "type": "integer", "minimum": 1 },
+    "number_of_waveform_samples": { "type": "integer", "minimum": 1 },
+    "sampling_frequency_hz": { "type": "number", "exclusiveMinimum": 0 },
+    "waveform_bits_allocated": { "enum": [8, 16, 32, 64] },
+    "waveform_bits_stored": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "waveform_sample_interpretation": { "enum": ["SB", "UB", "SS", "US", "SL", "UL", "SV", "UV", "MB", "AB"] },
+    "little_endian": { "type": "boolean", "description": "Derived from the DICOM Transfer Syntax; never guessed." },
+    "waveform_originality": { "enum": ["ORIGINAL", "DERIVED", "unknown"] },
+    "waveform_padding_value": { "type": ["integer", "null"] },
+    "channel_definitions": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+  }
+}

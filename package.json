@@ -12,6 +12,6 @@
     "test:contracts": "node --test tests/unit/contracts.test.js",
     "test:metrology": "node --test tests/metrology/*.test.js",
     "test:signal": "node --test tests/signal/*.test.js",
-    "check": "node --check src/contracts/validators.js && node --check src/metrology/sequence.js && node --check src/metrology/units.js && node --check src/metrology/timebase.js && node --check src/metrology/measurements.js && node --check src/metrology/reference-signals.js && node --check src/metrology/uncertainty.js && node --check src/metrology/frequency-response.js && node --check src/signal-integrity/inspect.js"
+    "check": "node --check src/contracts/validators.js && node --check src/metrology/sequence.js && node --check src/metrology/units.js && node --check src/metrology/timebase.js && node --check src/metrology/measurements.js && node --check src/metrology/reference-signals.js && node --check src/metrology/uncertainty.js && node --check src/metrology/frequency-response.js && node --check src/signal-integrity/inspect.js && node --check src/acquisition/dicom-waveform/decode.js"
   }
 }
