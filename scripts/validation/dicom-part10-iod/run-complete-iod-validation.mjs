@@ -87,7 +87,23 @@ function run(command, args, timeout = 60_000) {
 }
 
 function errorFindings(output) {
-  return output.split(/\r?\n/).filter((line) => /^\s*Error\s*-/i.test(line));
+  return output.split(/\r?\n/).map((line) => line.trim()).filter((line) => /^Error\s*-/i.test(line));
+}
+
+const KNOWN_2026E_DICTIONARY_MISMATCH = new Map([
+  [
+    "ambulatory-ecg",
+    "Error - Missing attribute Type 2 Required Element=<AcquisitionContextSequence> Module=<AcquisitionContext>",
+  ],
+]);
+
+function classifyExternalErrors(fixtureId, errors) {
+  const knownFinding = KNOWN_2026E_DICTIONARY_MISMATCH.get(fixtureId);
+  const knownEditionMismatchFindings = knownFinding && errors.includes(knownFinding)
+    ? [knownFinding]
+    : [];
+  const unexpectedErrorFindings = errors.filter((line) => !knownEditionMismatchFindings.includes(line));
+  return { knownEditionMismatchFindings, unexpectedErrorFindings };
 }
 
 function summaryFindings(output) {
@@ -148,7 +164,12 @@ async function main() {
         item.id + ": dciodvfy found a malformed Part 10 serialization: " + iod.output.slice(0, 500),
       );
       const errors = errorFindings(iod.output);
-      assert.deepEqual(errors, [], item.id + ": dciodvfy must report no IOD error findings");
+      const { knownEditionMismatchFindings, unexpectedErrorFindings } = classifyExternalErrors(item.id, errors);
+      assert.deepEqual(
+        unexpectedErrorFindings,
+        [],
+        item.id + ": unexpected dciodvfy error findings: " + unexpectedErrorFindings.join(" | "),
+      );
 
       positive.push({
         id: item.id,
@@ -157,6 +178,8 @@ async function main() {
         preflight: preflight.issue_codes.length === 0 ? "PASS" : "FAIL",
         dciodvfyExitCode: iod.status,
         dciodvfyErrorCount: errors.length,
+        dciodvfyUnexpectedErrorCount: unexpectedErrorFindings.length,
+        dciodvfyKnownEditionMismatchCount: knownEditionMismatchFindings.length,
       });
       external.push({
         fixture: item.id,
@@ -165,6 +188,8 @@ async function main() {
         interpretation: "diagnostic corroboration only; pinned dicom3tools 2026-09-27 predates DICOM PS3.3 2026e",
         exitCode: iod.status,
         errorCount: errors.length,
+        unexpectedErrorCount: unexpectedErrorFindings.length,
+        knownEditionMismatchFindings,
         findings: summaryFindings(iod.output),
       });
     }
@@ -201,7 +226,8 @@ async function main() {
       independentValidator: {
         dciodvfyVersion: dicom3toolsVersion,
         pydicomVersion,
-        allFourFixturesErrorFree: external.every((item) => item.errorCount === 0),
+        allFourFixturesHaveNoUnexpectedErrors: external.every((item) => item.unexpectedErrorCount === 0),
+        knownEditionMismatchCount: external.reduce((sum, item) => sum + item.knownEditionMismatchFindings.length, 0),
         results: external,
       },
       fullIodConformanceClaim: "NOT_CLAIMED; the independent dciodvfy build predates the 2026e edition and this synthetic corpus does not evaluate every possible conditional/module detail",

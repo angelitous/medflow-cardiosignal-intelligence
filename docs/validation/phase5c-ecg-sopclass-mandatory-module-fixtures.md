@@ -54,6 +54,10 @@ The 12-Lead ECG IOD additionally limits Number of Waveform Samples to 16384 per 
 - **Acquisition Context:** a TID 3401 content item is included for the 12-Lead fixture; an empty Type 2 sequence is included for General ECG and General 32-bit ECG; it is omitted for Ambulatory ECG where the module is U.
 - **SOP Common:** SOP Class UID and SOP Instance UID are populated and cross-checked against File Meta.
 
+## 5. Pinned-validator edition mismatch
+
+The Ambulatory ECG module table in DICOM 2026e marks Acquisition Context as **User Option (U)**; the synthetic Ambulatory fixture therefore correctly omits Acquisition Context Sequence. The pinned dicom3tools/dciodvfy wheel (2026-09-27) predates the 2026e edition and reports one stale finding requiring AcquisitionContextSequence as Type 2 for Ambulatory ECG. The runner records this exact message as a known edition mismatch only for the Ambulatory fixture. It does not add a sequence against the current normative module table, and it does not suppress other errors or the same message for another SOP Class. Any unrecognized external IOD error remains a CI failure.
+
 ## 5. Independent validation
 
 `npm run test:dicom:full-iod` performs the following:
