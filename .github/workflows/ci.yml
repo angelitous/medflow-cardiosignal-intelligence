@@ -35,3 +35,5 @@ jobs:
         run: npm run test:dicom:iod
       - name: Complete ECG SOP Class mandatory-module fixtures
         run: npm run test:dicom:full-iod
+      - name: MAC 5 vendor-profile synthetic cross-parser harness
+        run: npm run test:mac5-instance
