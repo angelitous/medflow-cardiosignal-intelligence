@@ -194,7 +194,7 @@ def inspect(path):
             correction_ok = float(getattr(definition, "ChannelSensitivityCorrectionFactor", float("nan"))) == 1.0
             baseline_ok = float(getattr(definition, "ChannelBaseline", float("nan"))) == 0.0
             skew_ok = float(getattr(definition, "ChannelSampleSkew", float("nan"))) == 0.0
-            calibration_ok = calibration_ok and units_ok and sensitivity_ok and correction_ok and baseline_ok and skew_ok
+            calibration_matches = calibration_matches and units_ok and sensitivity_ok and correction_ok and baseline_ok and skew_ok
             add(checks, f"GROUP_{index}_CHANNEL_{channel_index}_SENSITIVITY_UNIT",
                 units_ok, channel_path + ".ChannelSensitivityUnitsSequence")
             add(checks, f"GROUP_{index}_CHANNEL_{channel_index}_SENSITIVITY",
