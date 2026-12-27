@@ -28,12 +28,10 @@ export function runMac5PydicomPreflight(filePath) {
     if (result.error) {
       return { status: "FAILED", reason: "INDEPENDENT_PARSER_PROCESS_ERROR" };
     }
-    if (result.status !== 0) {
-      return { status: "FAILED", reason: "INDEPENDENT_PARSER_PREFLIGHT_FAILED" };
-    }
     try {
       const parsed = JSON.parse(result.stdout);
       if (parsed.status === "PREFLIGHT_FAILED") return { status: "FAILED", reason: parsed.error_code };
+      if (result.status !== 0) return { status: "FAILED", reason: "INDEPENDENT_PARSER_PREFLIGHT_FAILED" };
       return { status: "PASS", result: parsed };
     } catch {
       return { status: "FAILED", reason: "INDEPENDENT_PARSER_OUTPUT_INVALID" };
