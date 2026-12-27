@@ -505,16 +505,6 @@ function mapCodeSequence(elements, tag, depth = 0) {
 }
 
 
-  const items = elementValue(elements, tag);
-  if (!Array.isArray(items)) return [];
-  return items.map((item) => ({
-    codeValue: textValue(item, "00080100") ?? null,
-    codingSchemeDesignator: textValue(item, "00080102") ?? null,
-    codingSchemeVersion: textValue(item, "00080103") ?? null,
-    codeMeaning: textValue(item, "00080104") ?? null,
-  }));
-}
-
 function mapWaveformAnnotation(elements, annotationIndex) {
   const mapped = mapToObject(elements);
   const asArray = (value) => value === undefined || value === null ? [] : Array.isArray(value) ? value : [value];
