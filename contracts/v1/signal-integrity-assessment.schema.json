@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/signal-integrity-assessment.schema.json",
+  "title": "CardioSignal Signal Integrity Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "assessment_id", "channel_id", "algorithm_version", "structural_status", "findings", "assessed_at"],
+  "properties": {
+    "schema_version": { "const": "cardiosignal.signal-integrity-assessment/1.0" },
+    "assessment_id": { "type": "string", "minLength": 1 },
+    "channel_id": { "type": "string", "minLength": 1 },
+    "algorithm_version": { "type": "string", "minLength": 1 },
+    "structural_status": { "enum": ["valid", "invalid", "incomplete", "requires_review"] },
+    "findings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "assessed_at": { "type": "string", "format": "date-time" },
+    "task_eligibility": { "type": "object", "description": "Task-specific eligibility must be separately justified; no universal quality threshold is implied." }
+  }
+}

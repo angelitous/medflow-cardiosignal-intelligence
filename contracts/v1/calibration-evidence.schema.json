@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/calibration-evidence.schema.json",
+  "title": "CardioSignal Calibration Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evidence_id", "device_profile_ref", "test_type", "method", "reference_instrument", "tested_at", "result_status", "raw_evidence_refs"],
+  "properties": {
+    "schema_version": { "const": "cardiosignal.calibration-evidence/1.0" },
+    "evidence_id": { "type": "string", "minLength": 1 },
+    "device_profile_ref": { "type": "string", "minLength": 1 },
+    "test_type": { "enum": ["amplitude", "timebase", "frequency_response", "phase_response", "noise", "clipping", "multichannel_synchronization", "linearity", "other"] },
+    "method": { "enum": ["physical_simulator", "traceable_instrument", "software_reference_only", "manufacturer_documentation", "other"] },
+    "reference_instrument": { "type": "string", "minLength": 1 },
+    "tested_at": { "type": "string", "format": "date-time" },
+    "result_status": { "enum": ["pass", "fail", "inconclusive", "not_applicable"] },
+    "measured_value": { "type": ["number", "null"] },
+    "reference_value": { "type": ["number", "null"] },
+    "uncertainty": { "type": ["number", "null"], "minimum": 0 },
+    "unit": { "type": ["string", "null"] },
+    "raw_evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "notes": { "type": ["string", "null"] }
+  }
+}

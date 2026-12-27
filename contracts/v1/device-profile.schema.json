@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/device-profile.schema.json",
+  "title": "CardioSignal Device Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "manufacturer", "model", "profile_status", "supported_modalities", "evidence_refs"],
+  "properties": {
+    "schema_version": { "const": "cardiosignal.device-profile/1.0" },
+    "profile_id": { "type": "string", "minLength": 1 },
+    "manufacturer": { "type": ["string", "null"] },
+    "model": { "type": ["string", "null"] },
+    "hardware_revision": { "type": ["string", "null"] },
+    "firmware_version": { "type": ["string", "null"] },
+    "profile_status": { "enum": ["uncharacterized", "partially_characterized", "characterized", "retired"] },
+    "supported_modalities": { "type": "array", "items": { "enum": ["diagnostic_12_lead", "monitor", "telemetry", "holter", "wearable", "single_lead", "multi_lead", "unknown"] }, "uniqueItems": true },
+    "supported_formats": { "type": "array", "items": { "enum": ["dicom_waveform", "scp_ecg", "hl7", "fhir", "pdf", "image", "proprietary", "unknown"] }, "uniqueItems": true },
+    "sampling_frequency_hz": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "amplitude_unit": { "enum": ["mV", "uV", "ADC_count", "unknown"] },
+    "lead_configuration": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

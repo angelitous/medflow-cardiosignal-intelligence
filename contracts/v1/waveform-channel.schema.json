@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/waveform-channel.schema.json",
+  "title": "CardioSignal Waveform Channel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "channel_id", "lead_code", "samples", "sampling_frequency_hz", "unit", "channel_origin", "source_sha256"],
+  "properties": {
+    "schema_version": { "const": "cardiosignal.waveform-channel/1.0" },
+    "channel_id": { "type": "string", "minLength": 1 },
+    "lead_code": { "type": "string", "minLength": 1 },
+    "samples": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+    "sampling_frequency_hz": { "type": "number", "exclusiveMinimum": 0 },
+    "unit": { "enum": ["mV", "uV", "ADC_count"] },
+    "millivolts_per_count": { "type": "number", "exclusiveMinimum": 0 },
+    "baseline_offset_counts": { "type": "number" },
+    "channel_origin": { "enum": ["directly_acquired", "derived", "unknown"] },
+    "synchronized_group_id": { "type": ["string", "null"] },
+    "source_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "acquired_at": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "unit": { "const": "ADC_count" } }, "required": ["unit"] },
+      "then": { "required": ["millivolts_per_count"] }
+    }
+  ]
+}

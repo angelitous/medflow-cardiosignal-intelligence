@@ -2,49 +2,33 @@
 
 Independent research and engineering repository for a device-aware electrocardiography intelligence platform.
 
-## Mission
+## Current implementation status
 
-Build an evidence-governed system that can ingest ECG signals from heterogeneous devices, establish what is known about their acquisition, preserve source fidelity, assess signal integrity, analyze morphology, evaluate model transportability, and produce clinically calibrated outputs only when the intended use and supporting evidence permit it.
+**v0.1 — domain contracts and synthetic metrology reference lab.** This increment includes versioned JSON Schema contracts, runtime contract validators, explicit ADC/unit and timebase conversions, deterministic synthetic reference signals, structural signal checks, and automated tests.
 
-This repository is independent of `angelitous/Med_flow`. Future integration will occur through versioned, explicit contracts and adapters. It must not duplicate MEDFLOW's institutional identity, patient/encounter authority, authorization, audit, or general hospital interoperability services.
+It does not include a vendor ECG parser, physical device calibration, clinical-quality thresholds, morphology interpretation, a trained model, diagnosis, prognosis, or authorization for clinical use.
 
-## Initial engineering principles
+## Requirements and commands
 
-1. Preserve the immutable source waveform and its provenance.
-2. Never invent unknown device, gain, sampling, filter, lead, or calibration metadata.
-3. Separate physical metrology from digital normalization and clinical probability calibration.
-4. Treat compatibility as specific to manufacturer, model, hardware/firmware, acquisition configuration, modality, and intended task.
-5. Make quality limitations and abstention first-class outcomes.
-6. Separate findings, compatible patterns, clinical suspicions, and adjudicated diagnoses.
-7. Split datasets at patient level and prevent temporal, institutional, and device leakage.
-8. Require external validation and justified calibration before clinical risk claims.
-9. Do not perform autonomous online learning or silent clinical model updates.
-10. Keep synthetic, public research, and authorized clinical datasets explicitly separated.
+- Node.js 22 or newer
+- No runtime dependencies
 
-## Planned domains
+```powershell
+npm run check
+npm test
+```
 
-- ECG acquisition and device adapters
-- Device profile and compatibility registry
-- Metrological characterization and calibration evidence
-- Signal integrity and task-specific quality assessment
-- Canonical ECG representation with immutable provenance
-- Morphological and temporal analysis
-- Foundation-model and task-specific model benchmarks
-- Device/domain generalization and out-of-distribution monitoring
-- Diagnostic findings and clinician adjudication workflows
-- PICOTS-defined prognostic models and probability calibration
-- Longitudinal ECG analysis
-- Evidence, validation, model, and release registries
-- A narrow, versioned MEDFLOW integration adapter
+## Non-negotiable engineering boundaries
 
-## Repository status
+1. Preserve original waveform bytes and source provenance.
+2. Never infer unknown gain, ADC scale, sampling frequency, filters, lead configuration, or device identity.
+3. Separate physical metrology from digital unit conversion and clinical probability calibration.
+4. Treat device compatibility as specific to hardware, firmware, acquisition configuration, modality, and intended task.
+5. A structural signal check is not a diagnostic quality assessment.
+6. Synthetic fixtures demonstrate code behavior only; they are not clinical gold standards.
+7. Do not commit patient-identifiable information, raw clinical ECGs, credentials, signing keys, or institutional secrets.
+8. Keep MEDFLOW integration behind versioned contracts and adapters; do not duplicate institutional patient identity, encounter authority, authorization, or hospital audit.
 
-**Bootstrap only.** This initial commit establishes scope and boundaries. It does not contain a validated ECG parser, calibration engine, diagnostic model, prognostic model, medical-device compatibility claim, or clinical-use authorization.
+## First implementation increment
 
-## Data safety
-
-Do not commit patient-identifiable information, raw clinical ECGs, credentials, signing keys, or institutional secrets. Public datasets must be obtained and used under their own access terms and licenses. Clinical data require institutional authorization, privacy/security review, and governed provenance before use.
-
-## Next gate
-
-Complete the scientific evidence register, intended-use statement, device/profile data model, metrology protocol, risk analysis, and executable signal-reference test plan before implementing clinical inference.
+See [metrology reference protocol](docs/validation/metrology-reference-protocol.md) and [ADR-0002](docs/adr/ADR-0002-synthetic-metrology-reference-lab.md).
