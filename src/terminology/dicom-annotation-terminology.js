@@ -253,6 +253,8 @@ export function resolveDicomCodeEntry(entry, {
     "CONTEXT_DOES_NOT_MATCH_ATTRIBUTE_ROLE_BASELINE","MAPPING_RESOURCE_MISMATCH",
     "CONTEXT_GROUP_VERSION_MISMATCH","CONTEXT_UID_MISMATCH"
   ].includes(context.state);
+  const membershipDelegatedWithoutLocalCatalogue =
+    membership === "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED";
   return Object.freeze({
     schema_version: "cardiosignal.dicom-code-entry-terminology-resolution/1.0",
     role,
@@ -299,7 +301,7 @@ export function resolveDicomCodeEntry(entry, {
     membership_assessment: membership,
     resolution_status: !identityResult.valid || contextNeedsReview
       ? "REQUIRES_REVIEW"
-      : conceptResolution === "REGISTERED_EXACT_CODE" || membership === "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED"
+      : conceptResolution === "REGISTERED_EXACT_CODE" || membershipDelegatedWithoutLocalCatalogue
         ? "RESOLVED_WITH_DECLARED_LIMITATIONS"
         : "UNREGISTERED_OR_UNVERIFIED",
     automatic_semantic_interpretation: false

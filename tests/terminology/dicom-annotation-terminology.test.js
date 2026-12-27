@@ -153,3 +153,22 @@ test("annotation role resolver keeps contexts independent and does not authorize
   assert.equal(result.role_results.measurement_units[0].membership_assessment, "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED");
   assert.equal(result.interpretation_policy.channel_status_transition, "NOT_AUTHORIZED");
 });
+
+
+test("UCUM delegation is a resolved limitation, not a missing-registry failure", () => {
+  const result = resolveDicomCodeEntry({
+    codeValue: "uV", codingSchemeDesignator: "UCUM"
+  }, { role: "measurement_units" });
+  assert.equal(result.concept_resolution, "UNREGISTERED_CODE_IN_KNOWN_SCHEME");
+  assert.equal(result.membership_assessment, "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED");
+  assert.equal(result.resolution_status, "RESOLVED_WITH_DECLARED_LIMITATIONS");
+});
+
+test("published base term set is internally unique and anchored to CID 3335 metadata", () => {
+  const group = DEFAULT_DICOM_WAVEFORM_ANNOTATION_REGISTRY.context_groups["3335"];
+  assert.equal(group.context_uid, "1.2.840.10008.6.1.62");
+  assert.equal(group.context_group_version, "20261117");
+  assert.equal(group.terms.length, 95);
+  assert.equal(new Set(group.terms.map((term) => term.term_id)).size, group.terms.length);
+  assert.equal(new Set(group.terms.map((term) => term.code_value)).size, group.terms.length);
+});
