@@ -26,7 +26,9 @@ test("MAC 5 12-lead documentation fixture matches both manufacturer waveform gro
   assert.deepEqual(result.waveform_groups.map(group => group.sample_count), [10000, 1200]);
   assert.deepEqual(result.waveform_groups.map(group => group.channel_count), [12, 12]);
   assert.equal(result.coded_value_assessment.channel_source_exact_matches, 24);
-  assert.equal(result.checks.filter(item => item.status === "FAIL").length, 0);
+  assert.equal(result.coded_value_assessment.channel_source_version_unconfirmed, 0);
+  assert.ok(result.checks.every(item => item.status === "PASS"));
+  assert.equal(result.checks.filter(item => item.code.endsWith("_SOURCE_IDENTITY") && item.status === "FAIL").length, 0);
 });
 
 test("self-reported DICOM manufacturer, model and software metadata do not authenticate the physical device", () => {
