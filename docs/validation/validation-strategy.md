@@ -22,3 +22,13 @@
 - Retrospective external validation followed by prospective silent evaluation.
 
 No numerical acceptance threshold is established by this bootstrap. Thresholds require standards review, clinical risk analysis, intended-use justification, and evidence.
+
+## Measurement uncertainty and FIR characterization
+
+- Combine independent standard-uncertainty components only when the uncorrelated assumption is justified and recorded.
+- Keep sensitivity coefficients, reference/observed values, units, and correlation assumptions explicit.
+- Do not derive pass/fail from normalized error until a justified acceptance specification exists.
+- Require explicit coverage factors for expanded uncertainty.
+- Compare ideal quantization estimates with measured ADC performance only in a separate physical characterization study.
+- Test digital FIR magnitude/phase calculations against analytic reference filters; do not equate them with unknown analog device response.
+- Verify linear-phase group delay only for symmetric FIR coefficients and do not interpret phase at response zeros.

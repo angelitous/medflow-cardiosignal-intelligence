@@ -32,3 +32,8 @@ npm test
 ## First implementation increment
 
 See [metrology reference protocol](docs/validation/metrology-reference-protocol.md) and [ADR-0002](docs/adr/ADR-0002-synthetic-metrology-reference-lab.md).
+## v0.2 — uncertainty and digital filter characterization
+
+This increment adds explicit uncertainty propagation (with stated independence/correlation assumptions), measurement-reference comparisons without pass/fail decisions, ideal quantization estimates, FIR magnitude/phase evaluation, and symmetric-FIR group-delay inspection. Numeric-sequence guards accept arrays and numeric typed arrays while excluding DataView.
+
+These are software reference calculations only. They do not calibrate physical ECG devices, characterize unknown analog filters, establish device acceptance limits, or validate clinical performance. See [device characterization protocol](docs/validation/device-characterization-protocol.md) and [ADR-0003](docs/adr/ADR-0003-measurement-uncertainty-and-filter-characterization.md).
