@@ -3,6 +3,8 @@ const VALIDATION_STATES = new Set(["PASS", "FAIL", "NOT_RUN", "NOT_ESTABLISHED",
 const SAMPLE_INTERPRETATIONS = new Set(["SB", "UB", "SS", "US", "SL", "UL", "SV", "UV"]);
 const PROFILE_STATUSES = new Set(["uncharacterized", "partially_characterized", "characterized", "retired"]);
 const UID_PATTERN = /^[0-9]+(?:\.[0-9]+)+$/;
+const CODE_SET_ROLES = new Set(["CHANNEL_SOURCE", "CONCEPT_NAME", "UNSCOPED", "MEASUREMENT_UNITS", "CHANNEL_SENSITIVITY_UNITS"]);
+const CODE_SET_CONTEXT_STATES = new Set(["EXPLICIT_SEQUENCE_CONTEXT", "NOT_IDENTIFIED"]);
 
 export class DeviceProfileV2ValidationError extends Error {
   constructor(issues) {
