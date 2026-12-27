@@ -189,9 +189,65 @@ function validateWaveformProfile(profile, index, evidenceIds, sopClassUids, issu
   }
 }
 
+
+function validateManufacturerDocumentedCodedValueSets(sets, evidenceIds, issues) {
+  if (!Array.isArray(sets) || sets.length === 0) {
+    addIssue(issues, "manufacturer_documented_coded_value_sets", "must be a non-empty array when supplied");
+    return;
+  }
+  const setIds = new Set();
+  sets.forEach((set, index) => {
+    const path = `manufacturer_documented_coded_value_sets[${index}]`;
+    if (!checkKeys(set, new Set(["set_id", "sequence_name", "sequence_tag", "role", "context_status", "source_pages", "entries", "evidence_ref"]), path, issues)) return;
+    requireString(set.set_id, `${path}.set_id`, issues);
+    requireString(set.sequence_name, `${path}.sequence_name`, issues);
+    if (setIds.has(set.set_id)) addIssue(issues, `${path}.set_id`, "is duplicated");
+    setIds.add(set.set_id);
+    if (!CODE_SET_ROLES.has(set.role)) addIssue(issues, `${path}.role`, "is unsupported");
+    if (!CODE_SET_CONTEXT_STATES.has(set.context_status)) addIssue(issues, `${path}.context_status`, "is unsupported");
+    if (set.context_status === "EXPLICIT_SEQUENCE_CONTEXT") {
+      if (typeof set.sequence_tag !== "string" || !/^[0-9A-Fa-f]{8}$/.test(set.sequence_tag)) {
+        addIssue(issues, `${path}.sequence_tag`, "must be an eight-character hexadecimal tag for explicit sequence context");
+      }
+      if (set.role === "UNSCOPED") addIssue(issues, `${path}.role`, "cannot be UNSCOPED when sequence context is explicit");
+    } else if (set.context_status === "NOT_IDENTIFIED") {
+      if (set.sequence_tag !== null) addIssue(issues, `${path}.sequence_tag`, "must be null when source context is not identified");
+      if (set.role !== "UNSCOPED") addIssue(issues, `${path}.role`, "must be UNSCOPED when source context is not identified");
+    }
+    if (!Array.isArray(set.source_pages) || set.source_pages.length === 0 || set.source_pages.some(page => !Number.isSafeInteger(page) || page < 1)) {
+      addIssue(issues, `${path}.source_pages`, "must contain positive source page numbers");
+    } else if (new Set(set.source_pages).size !== set.source_pages.length) {
+      addIssue(issues, `${path}.source_pages`, "must not contain duplicate page numbers");
+    }
+    requireString(set.evidence_ref, `${path}.evidence_ref`, issues);
+    if (!evidenceIds.has(set.evidence_ref)) addIssue(issues, `${path}.evidence_ref`, "does not resolve to profile evidence");
+    if (!Array.isArray(set.entries) || set.entries.length === 0) {
+      addIssue(issues, `${path}.entries`, "must contain at least one coded value");
+    } else set.entries.forEach((entry, entryIndex) => {
+      const entryPath = `${path}.entries[${entryIndex}]`;
+      if (!checkKeys(entry, new Set(["code_value", "coding_scheme_designator", "coding_scheme_version", "code_meaning", "condition", "source_comment", "evidence_ref"]), entryPath, issues)) return;
+      for (const key of ["code_value", "coding_scheme_designator", "code_meaning"]) {
+        requireString(entry[key], `${entryPath}.${key}`, issues);
+      }
+      if (entry.coding_scheme_version !== null && entry.coding_scheme_version !== undefined) {
+        requireString(entry.coding_scheme_version, `${entryPath}.coding_scheme_version`, issues);
+      } else if (entry.coding_scheme_version === undefined) {
+        addIssue(issues, `${entryPath}.coding_scheme_version`, "must be explicitly supplied as a string or null");
+      }
+      for (const key of ["condition", "source_comment"]) {
+        if (entry[key] !== null && entry[key] !== undefined && typeof entry[key] !== "string") {
+          addIssue(issues, `${entryPath}.${key}`, "must be a string or null");
+        }
+      }
+      requireString(entry.evidence_ref, `${entryPath}.evidence_ref`, issues);
+      if (!evidenceIds.has(entry.evidence_ref)) addIssue(issues, `${entryPath}.evidence_ref`, "does not resolve to profile evidence");
+    });
+  });
+}
+
 export function validateDeviceProfileV2(profile) {
   const issues = [];
-  const topLevel = new Set(["schema_version", "profile_id", "profile_status", "evidence", "identity", "interfaces", "waveform_profiles", "evidence_assessment", "known_limitations"]);
+  const topLevel = new Set(["schema_version", "profile_id", "profile_status", "evidence", "identity", "interfaces", "waveform_profiles", "manufacturer_documented_coded_value_sets", "evidence_assessment", "known_limitations"]);
   if (!checkKeys(profile, topLevel, "profile", issues)) throw new DeviceProfileV2ValidationError(issues);
   if (profile.schema_version !== "cardiosignal.device-profile/2.0") addIssue(issues, "schema_version", "must be cardiosignal.device-profile/2.0");
   requireString(profile.profile_id, "profile_id", issues);
@@ -261,6 +317,10 @@ export function validateDeviceProfileV2(profile) {
       ids.add(waveformProfile?.profile_id);
       validateWaveformProfile(waveformProfile, index, evidenceIds, sopClassUids, issues);
     });
+  }
+
+  if (profile.manufacturer_documented_coded_value_sets !== undefined) {
+    validateManufacturerDocumentedCodedValueSets(profile.manufacturer_documented_coded_value_sets, evidenceIds, issues);
   }
 
   const assessmentKeys = [
