@@ -114,19 +114,23 @@ function channelSource(explicitVr, options, channelIndex) {
 function channelDefinition(explicitVr, options, channelIndex) {
   const channelLabelBytes = options.channelLabelBytes?.[channelIndex];
   const channelLabel = options.channelLabels?.[channelIndex] ?? (channelIndex === 0 ? "II" : "CH" + (channelIndex + 1));
-  const channelLabelValue = channelLabelBytes ? Buffer.from(channelLabelBytes) : Buffer.from(channelLabel, options.specificCharacterSet === "ISO_IR 192" ? "utf8" : "ascii");
+  const channelLabelValue = channelLabelBytes
+    ? Buffer.from(channelLabelBytes)
+    : Buffer.from(channelLabel, options.specificCharacterSet === "ISO_IR 192" ? "utf8" : "ascii");
+
+  // Channel Definition Sequence items must be serialized in ascending tag order.
   const values = [
     element("003A0202", "IS", text(String(channelIndex + 1)), explicitVr),
     element("003A0203", "SH", channelLabelValue, explicitVr),
+    ...(options.includeChannelSourceSequence ? [channelSource(explicitVr, options, channelIndex)] : []),
     ...(options.channelDerivationDescription ? [element("003A020C", "LO", text(options.channelDerivationDescription), explicitVr)] : []),
     element("003A0210", "DS", text(String(options.sensitivity ?? "0.5")), explicitVr),
     ...(!options.omitChannelSensitivityUnits ? [codedUnits(explicitVr)] : []),
     ...(!options.omitChannelSensitivityCorrectionFactor ? [element("003A0212", "DS", text("1"), explicitVr)] : []),
     ...(!options.omitChannelBaseline ? [element("003A0213", "DS", text("0"), explicitVr)] : []),
+    ...(options.channelTimeSkew !== undefined ? [element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr)] : []),
+    ...(options.channelSampleSkew !== undefined ? [element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr)] : []),
   ];
-  if (options.channelTimeSkew !== undefined) values.push(element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr));
-  if (options.channelSampleSkew !== undefined) values.push(element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr));
-  if (options.includeChannelSourceSequence) values.push(channelSource(explicitVr, options, channelIndex));
   return Buffer.concat(values);
 }
 
@@ -157,28 +161,34 @@ function waveformGroup(explicitVr, options = {}) {
   if (sampleValues.length !== channelCount * sampleCount) throw new RangeError("waveformSamples must contain samples × channels interleaved values");
   const samples = options.waveformBytes ? Buffer.from(options.waveformBytes) : encodeSamples(sampleValues, interpretation);
   const definitions = Array.from({ length: channelCount }, (_, index) => channelDefinition(explicitVr, options, index));
+
+  // Waveform Sequence item Data Elements must be serialized in ascending tag order.
+  const paddingElement = options.waveformPaddingValue === undefined
+    ? null
+    : element(
+      "5400100A",
+      options.waveformPaddingVr ?? (bitsAllocated === 8 ? "OB" : "OW"),
+      encodeSamples([options.waveformPaddingValue], interpretation),
+      explicitVr
+    );
+
   const group = [
+    ...(options.multiplexGroupTimeOffsetMs !== undefined ? [element("00181068", "DS", text(String(options.multiplexGroupTimeOffsetMs)), explicitVr)] : []),
+    ...(options.triggerTimeOffsetMs !== undefined ? [element("00181069", "DS", text(String(options.triggerTimeOffsetMs)), explicitVr)] : []),
+    ...(options.triggerSamplePosition !== undefined ? [element("0018106E", "UL", u32(options.triggerSamplePosition), explicitVr)] : []),
     ...(!options.omitWaveformOriginality ? [element("003A0004", "CS", text("ORIGINAL"), explicitVr)] : []),
     element("003A0005", "US", u16(channelCount), explicitVr),
     element("003A0010", "UL", u32(sampleCount), explicitVr),
     element("003A001A", "DS", text(String(options.samplingFrequencyValue ?? options.samplingFrequencyHz ?? 500)), explicitVr),
     ...(options.multiplexGroupLabel ? [element("003A0020", "SH", text(options.multiplexGroupLabel), explicitVr)] : []),
+    sequence("003A0200", definitions, explicitVr, options.undefinedSequences === true),
     ...(options.multiplexGroupUID ? [element("003A0310", "UI", text(options.multiplexGroupUID), explicitVr)] : []),
     ...(options.powerlineFrequency !== undefined ? [element("003A0311", "DS", text(String(options.powerlineFrequency)), explicitVr)] : []),
-    ...(options.multiplexGroupTimeOffsetMs !== undefined ? [element("00181068", "DS", text(String(options.multiplexGroupTimeOffsetMs)), explicitVr)] : []),
-    ...(options.triggerTimeOffsetMs !== undefined ? [element("00181069", "DS", text(String(options.triggerTimeOffsetMs)), explicitVr)] : []),
-    ...(options.triggerSamplePosition !== undefined ? [element("0018106E", "UL", u32(options.triggerSamplePosition), explicitVr)] : []),
-    sequence("003A0200", definitions, explicitVr, options.undefinedSequences === true),
     element("54001004", "US", u16(bitsAllocated), explicitVr),
     element("54001006", "CS", text(interpretation), explicitVr),
-    element("003A021A", "US", u16(options.bitsStored ?? bitsAllocated), explicitVr),
+    ...(paddingElement ? [paddingElement] : []),
+    element("54001010", bitsAllocated === 8 ? "OB" : "OW", samples, explicitVr),
   ];
-  if (options.waveformPaddingValue !== undefined) {
-    const padding = encodeSamples([options.waveformPaddingValue], interpretation);
-    const paddingVr = options.waveformPaddingVr ?? (bitsAllocated === 8 ? "OB" : "OW");
-    group.push(element("5400100A", paddingVr, padding, explicitVr));
-  }
-  group.push(element("54001010", bitsAllocated === 8 ? "OB" : "OW", samples, explicitVr));
   return Buffer.concat(group);
 }
 
@@ -204,12 +214,16 @@ export function buildDicomWaveformFixture(options = {}) {
   const explicitVr = transferSyntaxUID !== "1.2.840.10008.1.2";
   const sopClassUID = options.sopClassUID ?? "1.2.840.10008.5.1.4.1.1.9.1.1";
   const sopInstanceUID = options.sopInstanceUID ?? "2.25.123456789012345678901234567890123456";
-  const groupCount = options.groupCount ?? 1;
-  const groups = Array.from({ length: groupCount }, () => waveformGroup(explicitVr, options));
+  const groups = Array.from({ length: options.groupCount ?? 1 }, () => waveformGroup(explicitVr, options));
   const waveformSequence = sequence("54000100", groups, explicitVr, options.undefinedSequences === true);
-  const datasetElements = [];
-  if (options.specificCharacterSet) datasetElements.push(element("00080005", "CS", text(options.specificCharacterSet), explicitVr));
-  if (options.acquisitionTimeSynchronized !== undefined) datasetElements.push(element("00181800", "CS", text(options.acquisitionTimeSynchronized), explicitVr));
+
+  // Data Set Data Elements are serialized in ascending tag order.
+  const datasetElements = [
+    ...(options.specificCharacterSet ? [element("00080005", "CS", text(options.specificCharacterSet), explicitVr)] : []),
+    element("00080016", "UI", text(sopClassUID), explicitVr),
+    element("00080018", "UI", text(sopInstanceUID), explicitVr),
+  ];
+
   const device = options.deviceProvenance ?? {};
   const deviceElements = [
     ["00080022", "DA", "acquisitionDate"], ["0008002A", "DT", "acquisitionDateTime"],
@@ -223,12 +237,13 @@ export function buildDicomWaveformFixture(options = {}) {
     const value = device[key];
     if (value !== undefined) datasetElements.push(element(tag, vr, text(Array.isArray(value) ? value.join("\\") : value), explicitVr));
   }
-  datasetElements.push(
-    element("00080016", "UI", text(sopClassUID), explicitVr),
-    element("00080018", "UI", text(sopInstanceUID), explicitVr),
-    waveformSequence,
-  );
+
+  if (options.acquisitionTimeSynchronized !== undefined) {
+    datasetElements.push(element("00181800", "CS", text(options.acquisitionTimeSynchronized), explicitVr));
+  }
+  datasetElements.push(waveformSequence);
   if (options.duplicateSopClass) datasetElements.push(element("00080016", "UI", text(sopClassUID), explicitVr));
+
   const dataset = Buffer.concat(datasetElements);
   const encodedDataset = transferSyntaxUID === "1.2.840.10008.1.2.1.99" ? deflateRawSync(dataset) : dataset;
   return Buffer.concat([Buffer.alloc(128), Buffer.from("DICM"), fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID, options), encodedDataset]);
