@@ -64,7 +64,7 @@ export function assessDicomChannelStatus({ channelStatus = null, physicalCalibra
   if (recognized.includes("QUESTIONABLE")) rationale.push("QUESTIONABLE requires review; no automatic acceptance or repair is performed.");
   if (recognized.includes("INVALID")) rationale.push("INVALID is rejected for downstream channel use by this platform policy; raw samples remain preserved.");
   if (recognized.includes("UNCALIBRATED")) rationale.push("UNCALIBRATED is an explicit metrology limitation; any DICOM metadata conversion remains a numerical conversion, not verified calibration.");
-  if (recognized.includes("UNZEROED")) rationale.push("UNZEROED means zero-reference suitability is not established; no baseline correction is inferred.");
+  if (recognized.includes("UNZEROED")) rationale.push("UNZEROED means zero-reference suitability is not established; this status does not trigger an additional zero correction or validate the explicit Channel Baseline value already applied by the decoder.");
   if (unrecognized.length > 0) rationale.push("Unrecognized Channel Status values are preserved and require review; they are not silently mapped to a defined term.");
   if (consistency === "CONFLICTING_OK_WITH_NON_OK") rationale.push("OK appears together with one or more non-OK values; this combination is treated as conflicting and requires review.");
   if (parsed.fieldState === "INVALID") rationale.push("The Channel Status attribute contains an empty or zero-multiplicity value; it is not treated as a valid status declaration.");

@@ -23,10 +23,11 @@ test("UNCALIBRATED remains a metrology limitation when numerical conversion meta
   assert.equal(a.metrology_disposition, "UNCALIBRATED_REPORTED");
   assert.equal(a.physical_conversion_status, "CONVERSION_APPLIED_FROM_DICOM_METADATA");
 });
-test("UNZEROED is not silently repaired by the declared baseline", () => {
+test("UNZEROED remains a zero-reference limitation when explicit DICOM baseline metadata are applied", () => {
   const a = assessDicomChannelStatus({ channelStatus: "UNZEROED", physicalCalibrationStatus: converted });
   assert.equal(a.channel_disposition, "REQUIRES_REVIEW");
   assert.equal(a.metrology_disposition, "UNZEROED_REPORTED");
+  assert.ok(a.rationale.some(text => text.includes("does not trigger an additional zero correction")));
 });
 test("QUESTIONABLE requires review without changing decoder conversion state", () => {
   const a = assessDicomChannelStatus({ channelStatus: "QUESTIONABLE", physicalCalibrationStatus: "unavailable_incomplete_metadata" });

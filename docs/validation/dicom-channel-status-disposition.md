@@ -45,7 +45,7 @@ Important interpretations:
 - Type 3 absence is `NOT_ASSESSED`, never implicit `OK`.
 - `OK` is only the reported Channel Status. It is not a calibration PASS, metrological traceability claim, signal-quality result or clinical fitness decision.
 - `UNCALIBRATED` does not erase raw samples or the numeric conversion result, but explicitly prevents treating metadata conversion as verified calibration.
-- `UNZEROED` does not authorize the adapter to invent a zero correction or rewrite the baseline.
+- `UNZEROED` does not authorize an additional or inferred zero correction. The decoder may still apply the explicit DICOM Channel Baseline in its documented conversion formula; the resulting values must not be described as zero-verified.
 - Unsupported unit conversion and incomplete physical metadata retain separate dispositions from Channel Status.
 
 ## 4. Multi-value and conflict handling
