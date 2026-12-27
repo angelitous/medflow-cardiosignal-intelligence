@@ -270,9 +270,7 @@ export function buildDicomWaveformFixture(options = {}) {
   const is32BitEcg = sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL_32_BIT;
   const device = options.completeIod
     ? {
-        acquisitionDate: "20261227",
         acquisitionDateTime: "20261227001500",
-        acquisitionTime: "001500",
         modality: "ECG",
         manufacturer: is32BitEcg ? "SYNTHETIC ECG DEVICE" : "",
         manufacturerModelName: is32BitEcg ? "Synthetic ECG Generator" : undefined,
