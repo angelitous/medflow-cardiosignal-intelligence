@@ -1,0 +1,232 @@
+import { deflateRawSync } from "node:zlib";
+
+const TEXT_VR = new Set(["AE", "AS", "CS", "DA", "DS", "DT", "IS", "LO", "LT", "PN", "SH", "ST", "TM", "UC", "UI", "UR", "UT"]);
+const NULL_PAD_VR = new Set(["OB", "OD", "OF", "OL", "OV", "OW", "UN", "UI"]);
+const LONG_VR = new Set(["OB", "OD", "OF", "OL", "OV", "OW", "SQ", "UC", "UR", "UT", "UN"]);
+const SAMPLE_WIDTHS = Object.freeze({ SB: 8, UB: 8, SS: 16, US: 16, SL: 32, UL: 32, SV: 64, UV: 64 });
+
+function tagBytes(tag) {
+  const group = Number.parseInt(tag.slice(0, 4), 16);
+  const element = Number.parseInt(tag.slice(4, 8), 16);
+  const out = Buffer.alloc(4);
+  out.writeUInt16LE(group, 0);
+  out.writeUInt16LE(element, 2);
+  return out;
+}
+
+function padValue(vr, value) {
+  const buffer = Buffer.from(value);
+  if (buffer.length % 2 === 0) return buffer;
+  const padByte = NULL_PAD_VR.has(vr) || !TEXT_VR.has(vr) ? 0 : 0x20;
+  return Buffer.concat([buffer, Buffer.from([padByte])]);
+}
+
+function element(tag, vr, value, explicitVr) {
+  const bytes = padValue(vr, value);
+  const head = tagBytes(tag);
+  if (!explicitVr) {
+    const length = Buffer.alloc(4);
+    length.writeUInt32LE(bytes.length, 0);
+    return Buffer.concat([head, length, bytes]);
+  }
+  const vrBytes = Buffer.from(vr, "ascii");
+  if (LONG_VR.has(vr)) {
+    const reserved = Buffer.from([0, 0]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32LE(bytes.length, 0);
+    return Buffer.concat([head, vrBytes, reserved, length, bytes]);
+  }
+  const length = Buffer.alloc(2);
+  length.writeUInt16LE(bytes.length, 0);
+  return Buffer.concat([head, vrBytes, length, bytes]);
+}
+
+function u16(value) { const b = Buffer.alloc(2); b.writeUInt16LE(value, 0); return b; }
+function u32(value) { const b = Buffer.alloc(4); b.writeUInt32LE(value, 0); return b; }
+function text(value) { return Buffer.from(String(value), "ascii"); }
+
+function encodeSamples(values, interpretation) {
+  const bits = SAMPLE_WIDTHS[interpretation];
+  if (!bits) throw new RangeError(`Unsupported fixture sample interpretation ${interpretation}`);
+  const width = bits / 8;
+  const output = Buffer.alloc(values.length * width);
+  values.forEach((raw, index) => {
+    const offset = index * width;
+    const value = bits === 64 ? BigInt(raw) : Number(raw);
+    switch (interpretation) {
+      case "SB": output.writeInt8(value, offset); break;
+      case "UB": output.writeUInt8(value, offset); break;
+      case "SS": output.writeInt16LE(value, offset); break;
+      case "US": output.writeUInt16LE(value, offset); break;
+      case "SL": output.writeInt32LE(value, offset); break;
+      case "UL": output.writeUInt32LE(value, offset); break;
+      case "SV": output.writeBigInt64LE(value, offset); break;
+      case "UV": output.writeBigUInt64LE(value, offset); break;
+      default: throw new RangeError(`Unsupported fixture sample interpretation ${interpretation}`);
+    }
+  });
+  return output;
+}
+
+function item(data, undefinedLength = false) {
+  const header = Buffer.concat([tagBytes("FFFEE000"), u32(undefinedLength ? 0xffffffff : data.length)]);
+  return undefinedLength
+    ? Buffer.concat([header, data, tagBytes("FFFEE00D"), u32(0)])
+    : Buffer.concat([header, data]);
+}
+
+function sequence(tag, items, explicitVr, undefinedLength = false) {
+  const body = Buffer.concat(items.map((entry) => item(entry, undefinedLength)));
+  if (undefinedLength) {
+    return Buffer.concat([
+      tagBytes(tag),
+      ...(explicitVr ? [Buffer.from("SQ", "ascii"), Buffer.from([0, 0])] : []),
+      u32(0xffffffff),
+      body,
+      tagBytes("FFFEE0DD"),
+      u32(0),
+    ]);
+  }
+  return element(tag, "SQ", body, explicitVr);
+}
+
+function codedUnits(explicitVr) {
+  const code = Buffer.concat([
+    element("00080100", "SH", text("mV"), explicitVr),
+    element("00080102", "SH", text("UCUM"), explicitVr),
+    element("00080104", "LO", text("millivolt"), explicitVr),
+  ]);
+  return sequence("003A0211", [code], explicitVr);
+}
+
+function channelDefinition(explicitVr, options, channelIndex) {
+  const channelLabelBytes = options.channelLabelBytes?.[channelIndex];
+  const channelLabel = options.channelLabels?.[channelIndex] ?? (channelIndex === 0 ? "II" : `CH${channelIndex + 1}`);
+  const channelLabelValue = channelLabelBytes ? Buffer.from(channelLabelBytes) : Buffer.from(channelLabel, options.specificCharacterSet === "ISO_IR 192" ? "utf8" : "ascii");
+  const values = [
+    element("003A0202", "IS", text(String(channelIndex + 1)), explicitVr),
+    element("003A0203", "SH", channelLabelValue, explicitVr),
+    ...(options.channelDerivationDescription ? [element("003A020C", "LO", text(options.channelDerivationDescription), explicitVr)] : []),
+    element("003A0210", "DS", text(String(options.sensitivity ?? "0.5")), explicitVr),
+    codedUnits(explicitVr),
+    element("003A0212", "DS", text("1"), explicitVr),
+    element("003A0213", "DS", text("0"), explicitVr),
+  ];
+  if (options.channelTimeSkew !== undefined) values.push(element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr));
+  if (options.channelSampleSkew !== undefined) values.push(element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr));
+  if (options.includeChannelSourceSequence) {
+    const sourceCode = Buffer.concat([
+      element("00080100", "SH", text("MDC"), explicitVr),
+      element("00080102", "SH", text("MDC"), explicitVr),
+      element("00080104", "LO", text("Lead II"), explicitVr),
+    ]);
+    values.push(sequence("003A0208", [sourceCode], explicitVr, options.undefinedNestedSequence === true));
+  }
+  return Buffer.concat(values);
+}
+
+function defaultSamples(interpretation, channelCount, sampleCount) {
+  const base = {
+    SB: [-1, 0, 127], UB: [1, 0, 3],
+    SS: [1, -2, 3], US: [1, 2, 3],
+    SL: [1, -2, 3], UL: [1, 2, 3],
+    SV: [1, -2, 3], UV: [1, 2, 3],
+  }[interpretation];
+  const values = [];
+  for (let sample = 0; sample < sampleCount; sample += 1) {
+    for (let channel = 0; channel < channelCount; channel += 1) {
+      const seed = base[sample % base.length];
+      values.push(channel === 0 ? seed : interpretation === "SB" || interpretation === "SS" || interpretation === "SL" || interpretation === "SV" ? (channel + 1) * 10 : (channel + 1) * 10);
+    }
+  }
+  return values;
+}
+
+function waveformGroup(explicitVr, options = {}) {
+  const interpretation = options.interpretation ?? "SS";
+  const bitsAllocated = options.bitsAllocated ?? SAMPLE_WIDTHS[interpretation];
+  const sampleCount = options.sampleCount ?? 3;
+  const channelCount = options.channelCount ?? 1;
+  if (SAMPLE_WIDTHS[interpretation] !== bitsAllocated) throw new RangeError("Fixture interpretation must match allocated bits");
+  const sampleValues = options.waveformSamples ?? defaultSamples(interpretation, channelCount, sampleCount);
+  if (sampleValues.length !== channelCount * sampleCount) throw new RangeError("waveformSamples must contain samples × channels interleaved values");
+  const samples = options.waveformBytes ? Buffer.from(options.waveformBytes) : encodeSamples(sampleValues, interpretation);
+  const definitions = Array.from({ length: channelCount }, (_, index) => channelDefinition(explicitVr, options, index));
+  const group = [
+    element("003A0004", "CS", text("ORIGINAL"), explicitVr),
+    element("003A0005", "US", u16(channelCount), explicitVr),
+    element("003A0010", "UL", u32(sampleCount), explicitVr),
+    element("003A001A", "DS", text(String(options.samplingFrequencyValue ?? options.samplingFrequencyHz ?? 500)), explicitVr),
+    ...(options.multiplexGroupLabel ? [element("003A0020", "SH", text(options.multiplexGroupLabel), explicitVr)] : []),
+    ...(options.multiplexGroupUID ? [element("003A0310", "UI", text(options.multiplexGroupUID), explicitVr)] : []),
+    ...(options.powerlineFrequency !== undefined ? [element("003A0311", "DS", text(String(options.powerlineFrequency)), explicitVr)] : []),
+    ...(options.multiplexGroupTimeOffsetMs !== undefined ? [element("00181068", "DS", text(String(options.multiplexGroupTimeOffsetMs)), explicitVr)] : []),
+    ...(options.triggerTimeOffsetMs !== undefined ? [element("00181069", "DS", text(String(options.triggerTimeOffsetMs)), explicitVr)] : []),
+    ...(options.triggerSamplePosition !== undefined ? [element("0018106E", "UL", u32(options.triggerSamplePosition), explicitVr)] : []),
+    sequence("003A0200", definitions, explicitVr, options.undefinedSequences === true),
+    element("54001004", "US", u16(bitsAllocated), explicitVr),
+    element("54001006", "CS", text(interpretation), explicitVr),
+    element("003A021A", "US", u16(options.bitsStored ?? bitsAllocated), explicitVr),
+  ];
+  if (options.waveformPaddingValue !== undefined) {
+    const padding = encodeSamples([options.waveformPaddingValue], interpretation);
+    const paddingVr = options.waveformPaddingVr ?? (bitsAllocated === 8 ? "OB" : "OW");
+    group.push(element("5400100A", paddingVr, padding, explicitVr));
+  }
+  group.push(element("54001010", bitsAllocated === 8 ? "OB" : "OW", samples, explicitVr));
+  return Buffer.concat(group);
+}
+
+function fileMeta(transferSyntaxUID, sopClassUID = "1.2.840.10008.5.1.4.1.1.9.1.1", sopInstanceUID = "2.25.123456789012345678901234567890123456") {
+  const explicit = true;
+  const withoutLength = Buffer.concat([
+    element("00020001", "OB", Buffer.from([0, 1]), explicit),
+    element("00020002", "UI", text(sopClassUID), explicit),
+    element("00020003", "UI", text(sopInstanceUID), explicit),
+    element("00020010", "UI", text(transferSyntaxUID), explicit),
+    element("00020012", "UI", text("2.25.987654321098765432109876543210987654"), explicit),
+  ]);
+  return Buffer.concat([element("00020000", "UL", u32(withoutLength.length), explicit), withoutLength]);
+}
+
+export function buildDicomWaveformFixture(options = {}) {
+  const transferSyntaxUID = options.transferSyntaxUID ?? "1.2.840.10008.1.2.1";
+  const explicitVr = transferSyntaxUID !== "1.2.840.10008.1.2";
+  const sopClassUID = options.sopClassUID ?? "1.2.840.10008.5.1.4.1.1.9.1.1";
+  const sopInstanceUID = options.sopInstanceUID ?? "2.25.123456789012345678901234567890123456";
+  const groupCount = options.groupCount ?? 1;
+  const groups = Array.from({ length: groupCount }, () => waveformGroup(explicitVr, options));
+  const waveformSequence = sequence("54000100", groups, explicitVr, options.undefinedSequences === true);
+  const datasetElements = [];
+  if (options.specificCharacterSet) datasetElements.push(element("00080005", "CS", text(options.specificCharacterSet), explicitVr));
+  if (options.acquisitionTimeSynchronized !== undefined) datasetElements.push(element("00181800", "CS", text(options.acquisitionTimeSynchronized), explicitVr));
+  const device = options.deviceProvenance ?? {};
+  const deviceElements = [
+    ["00080022", "DA", "acquisitionDate"], ["0008002A", "DT", "acquisitionDateTime"],
+    ["00080032", "TM", "acquisitionTime"], ["00080060", "CS", "modality"],
+    ["00080070", "LO", "manufacturer"], ["00081010", "SH", "stationName"],
+    ["00081090", "LO", "manufacturerModelName"], ["00181000", "LO", "deviceSerialNumber"],
+    ["00181002", "UI", "deviceUID"], ["00181003", "LO", "deviceID"],
+    ["00181020", "LO", "softwareVersions"], ["00181030", "LO", "protocolName"],
+  ];
+  for (const [tag, vr, key] of deviceElements) {
+    const value = device[key];
+    if (value !== undefined) datasetElements.push(element(tag, vr, text(Array.isArray(value) ? value.join("\\") : value), explicitVr));
+  }
+  datasetElements.push(
+    element("00080016", "UI", text(sopClassUID), explicitVr),
+    element("00080018", "UI", text(sopInstanceUID), explicitVr),
+    waveformSequence,
+  );
+  if (options.duplicateSopClass) datasetElements.push(element("00080016", "UI", text(sopClassUID), explicitVr));
+  const dataset = Buffer.concat(datasetElements);
+  const encodedDataset = transferSyntaxUID === "1.2.840.10008.1.2.1.99" ? deflateRawSync(dataset) : dataset;
+  return Buffer.concat([Buffer.alloc(128), Buffer.from("DICM"), fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID), encodedDataset]);
+}
+
+export const FIXTURE_EXPECTED = Object.freeze({
+  sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1",
+  sopInstanceUID: "2.25.123456789012345678901234567890123456",
+  signed16Samples: Object.freeze([1, -2, 3]),
+  unsigned8Samples: Object.freeze([1, 0, 3]),
+});

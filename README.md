@@ -46,3 +46,12 @@ It is not a DICOM Part 10 parser or IOD conformance validator. MB/AB companding,
 ## v0.3.1 — DICOM Waveform decoder hardening
 
 This patch narrows waveform input to byte-oriented buffers/views, preserves the complete enumerable parsed Channel Definition metadata tree, avoids silently preferring one skew attribute when both are present, validates Waveform Padding Value range/null semantics, and expands 32-/64-bit boundary and metadata-preservation tests. These remain software verification tests with synthetic fixtures; they do not establish IOD conformance, real-device compatibility, metrological calibration, or clinical validity.
+
+
+## Phase 4A - DICOM Part 10 ECG Waveform Parser Adapter (constrained spike)
+
+This increment adds a bounded in-memory Part 10 parser profile for four ECG Waveform Storage SOP Classes and an adapter to the existing Phase 3 Waveform Data value decoder. Supported transfer syntaxes are Implicit VR Little Endian, Explicit VR Little Endian and bounded Deflated Explicit VR Little Endian. The parser validates the File Meta/Data Set identity boundary, waveform multiplex structure, Channel Definition Sequence cardinality, the context-dependent Waveform Data VR, even Value Field lengths, duplicate tags, sequence/item boundaries and configurable element/depth/inflation limits.
+
+Waveform Bits Stored is read from its actual DICOM attribute (003A,021A), not inferred from Bits Allocated. The adapter passes this value to Phase 3 so stored-width range checks and sign-extension behavior remain effective. It preserves the received Part 10 SHA-256, raw Waveform Data digest, channel metadata, value-field offsets and offset coordinate space. The versioned result contract is `contracts/v1/dicom-part10-waveform-adapter-result.schema.json`.
+
+This is a constrained ECG acquisition spike, not a general DICOM parser, complete IOD validator, streaming parser, device-calibration system or clinical interpreter. Synthetic fixtures cover the three supported transfer syntaxes, four ECG SOP Classes, multiple channels/groups, all eight linear sample interpretations, 8-bit even-length padding, sub-word sign extension, malformed values and resource limits. Tests do not establish external parser concordance, manufacturer compatibility, physical calibration or clinical validity. See `docs/validation/dicom-part10-parser-adapter-protocol.md`.

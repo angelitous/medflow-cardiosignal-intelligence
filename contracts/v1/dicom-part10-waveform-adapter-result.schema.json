@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardiosignal.local/contracts/v1/dicom-part10-waveform-adapter-result.schema.json",
+  "title": "CardioSignal DICOM Part 10 Waveform Adapter Result",
+  "description": "Versioned result envelope for the constrained ECG Waveform Storage Part 10 parser adapter. A successful parse does not imply full IOD conformance or clinical validity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "adapter",
+    "format",
+    "source",
+    "fileMeta",
+    "dataset",
+    "waveformGroups",
+    "diagnostics",
+    "iodValidation",
+    "clinicalInterpretation"
+  ],
+  "properties": {
+    "adapter": {
+      "const": "cardiosignal-dicom-part10-waveform-adapter/0.1.0"
+    },
+    "format": {
+      "const": "DICOM_PART_10"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byteLength",
+        "sha256",
+        "digestScope"
+      ],
+      "properties": {
+        "byteLength": {
+          "type": "integer",
+          "minimum": 132
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "digestScope": {
+          "const": "entire_received_part10_file_including_file_meta_and_value_padding"
+        }
+      }
+    },
+    "fileMeta": {
+      "type": "object",
+      "required": [
+        "transferSyntaxUID",
+        "transferSyntaxName",
+        "mediaStorageSOPClassUID",
+        "mediaStorageSOPInstanceUID",
+        "byteOffsetOfDataset"
+      ],
+      "properties": {
+        "transferSyntaxUID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transferSyntaxName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaStorageSOPClassUID": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mediaStorageSOPInstanceUID": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "byteOffsetOfDataset": {
+          "type": "integer",
+          "minimum": 132
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "sopClassUID",
+        "sopClassName",
+        "sopInstanceUID",
+        "specificCharacterSet",
+        "acquisitionTimeSynchronized",
+        "byteLength",
+        "offsetSpace",
+        "parsedElementCount",
+        "deviceProvenance"
+      ],
+      "properties": {
+        "sopClassUID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sopClassName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sopInstanceUID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specificCharacterSet": {
+          "type": "string"
+        },
+        "acquisitionTimeSynchronized": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offsetSpace": {
+          "enum": [
+            "dataset_byte_stream",
+            "inflated_dataset"
+          ]
+        },
+        "parsedElementCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deviceProvenance": {
+          "type": "object",
+          "description": "Allowlisted non-patient device and acquisition provenance. Patient identifiers are intentionally not copied into this envelope.",
+          "properties": {
+            "manufacturer": {
+              "type": "string"
+            },
+            "manufacturerModelName": {
+              "type": "string"
+            },
+            "deviceSerialNumber": {
+              "type": "string"
+            },
+            "deviceUID": {
+              "type": "string"
+            },
+            "deviceID": {
+              "type": "string"
+            },
+            "softwareVersions": {
+              "type": [
+                "string",
+                "array"
+              ]
+            },
+            "stationName": {
+              "type": "string"
+            },
+            "protocolName": {
+              "type": "string"
+            },
+            "acquisitionDateTime": {
+              "type": "string"
+            },
+            "acquisitionDate": {
+              "type": "string"
+            },
+            "acquisitionTime": {
+              "type": "string"
+            },
+            "modality": {
+              "type": "string"
+            },
+            "sourceAttributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "waveformGroups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "multiplexGroupIndex",
+          "waveformOriginality",
+          "multiplexGroupTimeOffsetMilliseconds",
+          "triggerTimeOffsetMilliseconds",
+          "triggerSamplePosition",
+          "numberOfChannels",
+          "numberOfSamples",
+          "samplingFrequencyHz",
+          "waveformBitsAllocated",
+          "waveformBitsStored",
+          "waveformBitsStoredDerivation",
+          "valueField",
+          "decoded",
+          "parsedAttributes"
+        ],
+        "properties": {
+          "multiplexGroupIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "multiplexGroupLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waveformOriginality": {
+            "enum": [
+              "ORIGINAL",
+              "DERIVED",
+              "unknown"
+            ]
+          },
+          "multiplexGroupTimeOffsetMilliseconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "triggerTimeOffsetMilliseconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "triggerSamplePosition": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "numberOfChannels": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "numberOfSamples": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "samplingFrequencyHz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "waveformBitsAllocated": {
+            "enum": [
+              8,
+              16,
+              32,
+              64
+            ]
+          },
+          "waveformBitsStored": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "waveformBitsStoredDerivation": {
+            "const": "read_from_DICOM_attribute_003A021A_Waveform_Bits_Stored"
+          },
+          "valueField": {
+            "type": "object",
+            "required": [
+              "vr",
+              "vrSource",
+              "byteOffset",
+              "offsetSpace",
+              "byteLength",
+              "sha256"
+            ],
+            "properties": {
+              "vr": {
+                "enum": [
+                  "OB",
+                  "OW"
+                ]
+              },
+              "vrSource": {
+                "enum": [
+                  "encoded_explicit_vr",
+                  "selected_from_waveform_bits_allocated_in_implicit_vr"
+                ]
+              },
+              "byteOffset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "offsetSpace": {
+                "enum": [
+                  "dataset_byte_stream",
+                  "inflated_dataset"
+                ]
+              },
+              "byteLength": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "decoded": {
+            "type": "object"
+          },
+          "parsedAttributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "iodValidation": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "not_performed"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "clinicalInterpretation": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "not_performed"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
