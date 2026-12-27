@@ -42,7 +42,12 @@ function codedUnitVersion(channel) {
 function channelCode(channel) {
   const values = channel?.metadata?.channelSourceSequence;
   if (!Array.isArray(values) || values.length !== 1) return null;
-  return values[0];
+  const source = values[0];
+  if (!source || typeof source !== "object") return null;
+  return {
+    ...source,
+    codingSchemeVersion: source.codingSchemeVersion ?? source["00080103"] ?? null,
+  };
 }
 
 function channelUnit(channel) {
