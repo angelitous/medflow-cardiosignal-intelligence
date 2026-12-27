@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { parseDicomPart10, DicomPart10ParseError, DICOM_TRANSFER_SYNTAX } from "../../src/acquisition/dicom-part10/parser.js";
-import { buildDicomWaveformFixture, FIXTURE_EXPECTED } from "../fixtures/dicom-waveform-fixture.js";
+import { buildDicomWaveformFixture, buildCompleteDicomEcgIodFixture, ECG_WAVEFORM_SOP_CLASS_UIDS, FIXTURE_EXPECTED } from "../fixtures/dicom-waveform-fixture.js";
 
 function expectCode(fn, code) {
   assert.throws(fn, (error) => error instanceof DicomPart10ParseError && error.code === code, `expected parser error ${code}`);
@@ -297,4 +297,14 @@ test("rejects missing per-channel Waveform Bits Stored", () => {
 
 test("rejects Waveform Bits Stored incorrectly placed at multiplex-group level", () => {
   expectCode(() => parseDicomPart10(buildDicomWaveformFixture({ misplaceWaveformBitsStoredAtGroupLevel: true })), "WAVEFORM_BITS_STORED_WRONG_SCOPE");
+});
+
+
+test("accepts zero-length Type 2 IS attributes in a mandatory-module ECG instance", () => {
+  const bytes = buildCompleteDicomEcgIodFixture({
+    sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL,
+  });
+  const result = parseDicomPart10(bytes);
+  assert.equal(result.dataset.sopClassUID, ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL);
+  assert.equal(result.waveformGroups.length, 1);
 });

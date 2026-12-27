@@ -148,6 +148,9 @@ function readHeader(bytes, offset, syntax, state, endOffset) {
 
 function parseText(vr, bytes) {
   const text = Buffer.from(bytes).toString("utf8").replace(/[\0 ]+$/g, "");
+  // Type 2 attributes may be present with a zero-length Value Field. Preserve
+  // an empty DS/IS as null rather than treating it as a malformed numeric token.
+  if (text === "" && (vr === "DS" || vr === "IS")) return null;
   if (vr === "DS") {
     const values = text.split("\\").map((part) => part.trim() === "" ? Number.NaN : Number(part.trim()));
     if (values.some((value) => !Number.isFinite(value))) fail("INVALID_DS", `Invalid Decimal String value '${text}'`);
