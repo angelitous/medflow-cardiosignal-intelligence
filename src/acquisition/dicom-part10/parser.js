@@ -459,8 +459,11 @@ function validateWaveformGroup(group, groupIndex) {
   const samples = numberValue(group, "003A0010");
   const frequency = numberValue(group, "003A001A");
   const bitsAllocated = numberValue(group, "54001004");
-  const bitsStored = numberValue(group, "003A021A");
   const interpretation = textValue(group, "54001006");
+  if (group.has("003A021A")) {
+    const misplaced = group.get("003A021A");
+    fail("WAVEFORM_BITS_STORED_WRONG_SCOPE", "Waveform Bits Stored (003A,021A) must be encoded in each Channel Definition Sequence item, not at multiplex-group level", misplaced.headerOffset, "003A021A");
+  }
   const multiplexGroupTimeOffsetMilliseconds = numberValue(group, "00181068") ?? null;
   const triggerTimeOffsetMilliseconds = numberValue(group, "00181069") ?? null;
   const triggerSamplePosition = numberValue(group, "0018106E") ?? null;
@@ -470,7 +473,6 @@ function validateWaveformGroup(group, groupIndex) {
   if (!Number.isSafeInteger(samples) || samples <= 0) fail("INVALID_WAVEFORM_SAMPLE_COUNT", `Waveform multiplex group ${groupIndex} has an invalid Number of Waveform Samples`, waveformElement?.headerOffset ?? null, "003A0010");
   if (typeof frequency !== "number" || !Number.isFinite(frequency) || frequency <= 0) fail("INVALID_WAVEFORM_SAMPLING_FREQUENCY", `Waveform multiplex group ${groupIndex} has an invalid Sampling Frequency`, null, "003A001A");
   if (![8, 16, 32, 64].includes(bitsAllocated)) fail("INVALID_WAVEFORM_BITS_ALLOCATED", `Waveform multiplex group ${groupIndex} has an unsupported Waveform Bits Allocated value`, null, "54001004");
-  if (!Number.isSafeInteger(bitsStored) || bitsStored < 1 || bitsStored > bitsAllocated) fail("INVALID_WAVEFORM_BITS_STORED", `Waveform multiplex group ${groupIndex} has an invalid Waveform Bits Stored value`, null, "003A021A");
   if (triggerSamplePosition !== null && (!Number.isSafeInteger(triggerSamplePosition) || triggerSamplePosition < 1 || triggerSamplePosition > samples)) {
     fail("INVALID_TRIGGER_SAMPLE_POSITION", `Trigger Sample Position must be a one-based sample index within 1..${samples}`, null, "0018106E");
   }
@@ -502,6 +504,21 @@ function validateWaveformGroup(group, groupIndex) {
     }
   }
   if (!Array.isArray(definitions) || definitions.length !== channels) fail("CHANNEL_DEFINITION_COUNT_MISMATCH", `Channel Definition Sequence must contain ${channels} items; received ${Array.isArray(definitions) ? definitions.length : "none"}`, null, "003A0200");
+  const waveformBitsStoredByChannel = definitions.map((definition, channelIndex) => {
+    const element = definition.get("003A021A");
+    const bitsStored = numberValue(definition, "003A021A");
+    if (!Number.isSafeInteger(bitsStored) || bitsStored < 1 || bitsStored > bitsAllocated) {
+      fail(
+        element ? "INVALID_WAVEFORM_BITS_STORED" : "MISSING_WAVEFORM_BITS_STORED",
+        `Channel Definition Sequence item ${channelIndex} must contain Waveform Bits Stored (003A,021A) between 1 and Waveform Bits Allocated (${bitsAllocated})`,
+        element?.headerOffset ?? null,
+        "003A021A"
+      );
+    }
+    return bitsStored;
+  });
+  const distinctBitsStored = new Set(waveformBitsStoredByChannel);
+  const waveformBitsStored = distinctBitsStored.size === 1 ? waveformBitsStoredByChannel[0] : null;
   const dataElement = waveformElement;
   return {
     waveformOriginality: textValue(group, "003A0004") ?? "unknown",
@@ -512,8 +529,9 @@ function validateWaveformGroup(group, groupIndex) {
     numberOfWaveformSamples: samples,
     samplingFrequencyHz: frequency,
     waveformBitsAllocated: bitsAllocated,
-    // Waveform Bits Stored (003A,021A) is distinct from Bits Allocated and controls sign extension/range validation.
-    waveformBitsStored: bitsStored,
+    // Waveform Bits Stored (003A,021A) is defined per channel in Channel Definition Sequence.
+    waveformBitsStored,
+    waveformBitsStoredByChannel,
     waveformSampleInterpretation: interpretation,
     waveformPaddingValue,
     waveformData: dataElement.value,

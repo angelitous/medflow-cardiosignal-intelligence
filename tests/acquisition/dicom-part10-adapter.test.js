@@ -36,7 +36,7 @@ test("Part 10 adapter passes actual Waveform Bits Stored metadata to the Phase 3
   const group = result.waveformGroups[0];
   assert.equal(group.waveformBitsAllocated, 16);
   assert.equal(group.waveformBitsStored, 12);
-  assert.equal(group.waveformBitsStoredDerivation, "read_from_DICOM_attribute_003A021A_Waveform_Bits_Stored");
+  assert.equal(group.waveformBitsStoredDerivation, "read_from_ChannelDefinitionSequence_items_003A021A_per_channel");
 });
 
 test("Part 10 adapter preserves both skew attributes without choosing an alignment offset", () => {
@@ -116,4 +116,36 @@ test("adapter exposes device provenance and raw per-tag waveform group metadata"
   assert.equal(result.dataset.deviceProvenance.manufacturer, "Example ECG Instruments");
   assert.equal(result.dataset.deviceProvenance.deviceSerialNumber, "SN-EXAMPLE-01");
   assert.equal(result.waveformGroups[0].parsedAttributes["003A0310"].value, "2.25.98765432101234567890");
+});
+
+
+test("validates heterogeneous Waveform Bits Stored values per decoded channel", () => {
+  const result = decodeDicomPart10Waveforms(buildDicomWaveformFixture({
+    interpretation: "SS",
+    bitsAllocated: 16,
+    bitsStoredByChannel: [12, 8],
+    channelCount: 2,
+    sampleCount: 3,
+    waveformSamples: [-2048, -128, -1, 0, 2047, 127],
+  }));
+  const group = result.waveformGroups[0];
+  assert.equal(group.waveformBitsStored, null);
+  assert.deepEqual(group.waveformBitsStoredByChannel, [12, 8]);
+  assert.deepEqual(group.decoded.waveform_bits_stored_by_channel, [12, 8]);
+  assert.equal(group.decoded.waveform_bits_stored, null);
+  assert.deepEqual(group.decoded.channels.map((channel) => channel.raw_samples), [
+    [-2048, -1, 2047],
+    [-128, 0, 127],
+  ]);
+});
+
+test("rejects samples outside the channel-specific Waveform Bits Stored range", () => {
+  assert.throws(() => decodeDicomPart10Waveforms(buildDicomWaveformFixture({
+    interpretation: "SS",
+    bitsAllocated: 16,
+    bitsStoredByChannel: [12, 8],
+    channelCount: 2,
+    sampleCount: 3,
+    waveformSamples: [-2048, 128, -1, 0, 2047, 127],
+  })), /outside the 8-bit signed Waveform Bits Stored range/);
 });

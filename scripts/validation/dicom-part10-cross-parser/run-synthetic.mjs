@@ -70,6 +70,20 @@ function createCases() {
     },
   });
   cases.push({
+    id: "heterogeneous-per-channel-bits-stored",
+    options: {
+      transferSyntaxUID: TRANSFER_SYNTAXES[1],
+      interpretation: "SS",
+      bitsAllocated: 16,
+      bitsStoredByChannel: [12, 8],
+      channelCount: 2,
+      sampleCount: 3,
+      waveformSamples: [-2048, -128, -1, 0, 2047, 127],
+      includeChannelSourceSequence: true,
+      channelTimeSkew: 0,
+    },
+  });
+  cases.push({
     id: "two-groups-two-channels",
     options: {
       transferSyntaxUID: TRANSFER_SYNTAXES[1],
@@ -130,7 +144,8 @@ function comparePydicomFile(entry, oracle) {
     assert.equal(actual.numberOfSamples, expected.number_of_samples, entry.id + ": sample count");
     assertClose(actual.samplingFrequencyHz, expected.sampling_frequency_hz, entry.id + ": sampling frequency");
     assert.equal(actual.waveformBitsAllocated, expected.bits_allocated, entry.id + ": Bits Allocated");
-    assert.equal(actual.waveformBitsStored, expected.bits_stored, entry.id + ": Bits Stored");
+    assert.equal(actual.waveformBitsStored, expected.bits_stored, entry.id + ": common Bits Stored");
+    assert.deepEqual(actual.waveformBitsStoredByChannel, expected.bits_stored_by_channel, entry.id + ": per-channel Bits Stored");
     assert.equal(actual.decoded.waveform_sample_interpretation, expected.sample_interpretation, entry.id + ": sample interpretation");
     assert.equal(actual.decoded.waveform_originality, expected.waveform_originality, entry.id + ": waveform originality");
     assert.equal(actual.valueField.byteLength, expected.waveform_data_byte_length, entry.id + ": Waveform Data length");

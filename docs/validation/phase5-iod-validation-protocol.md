@@ -1,16 +1,16 @@
 # Phase 5B — DICOM File Meta and Waveform IOD Validation
 
 **Status:** implemented preflight and external-validator execution; no full IOD-conformant fixture claim.  
-**Branch:** feat/phase5-cross-parser-validation-20261226  
-**Normative baseline:** DICOM PS3.3 2026e, PS3.10 2026e and PS3.16 2026e, checked 2026-12-26.
+**Branch:** feat/phase5b-waveform-bitsstored-iod-fix-20261227  
+**Normative baseline:** DICOM PS3.3 2026e, PS3.10 2026e and PS3.16 2026e, checked 2026-12-27.
 
 ## 1. Purpose and boundary
 
 Phase 5B adds a narrow, auditable preflight for selected PS3.10 File Meta Type 1 attributes and PS3.3 C.10.9 Waveform Module Type 1/1C core rules. It separately executes dciodvfy from dicom3tools and DCMTK dcmdump against synthetic negative fixtures.
 
-The pydicom preflight is not a full DICOM IOD validator. dciodvfy is the independent IOD validator; its complete output and exit code are retained per fixture. The synthetic data sets intentionally omit other mandatory patient/study/series/equipment/acquisition modules, so their dciodvfy findings are expected and are not interpreted as successful IOD conformance.
+The pydicom preflight is not a full DICOM IOD validator. dciodvfy is executed as an external independent diagnostic validator; the harness retains its filtered finding lines (up to 60) and exit code per fixture. The pinned dicom3tools wheel is dated 2026-09-27 and predates the DICOM 2026e edition, so its diagnostics are not the sole normative acceptance oracle. The synthetic data sets intentionally omit other mandatory patient/study/series/equipment/acquisition modules, so their dciodvfy findings are expected and are not interpreted as successful IOD conformance.
 
-No production parser, adapter or decoder implementation is changed in Phase 5B.
+The Part 10 parser and adapter are corrected to reflect the per-channel location of Waveform Bits Stored. The Phase 3 raw-value decoder is unchanged; the adapter validates every decoded channel against its own declared width after decoding.
 
 ## 2. Normative rules covered by the explicit preflight
 
@@ -31,8 +31,8 @@ It checks the File Meta SOP Class/Instance UIDs against the Data Set UIDs. Group
 The preflight checks:
 - A non-empty Waveform Sequence (5400,0100).
 - Waveform Originality (003A,0004) present with ORIGINAL or DERIVED.
-- Required multiplex-group fields consumed by the parser: Number of Waveform Channels, Number of Waveform Samples, Sampling Frequency, Waveform Bits Allocated, Waveform Bits Stored, Waveform Sample Interpretation and Waveform Data.
-- Channel Definition Sequence (003A,0200) present and cardinality equal to Number of Waveform Channels.
+- Required multiplex-group fields consumed by the parser: Number of Waveform Channels, Number of Waveform Samples, Sampling Frequency, Waveform Bits Allocated, Waveform Sample Interpretation and Waveform Data.
+- Channel Definition Sequence (003A,0200) present and cardinality equal to Number of Waveform Channels. Waveform Bits Stored (003A,021A) is a Type 1 attribute within every channel item; Waveform Channel Number (003A,0202) and Channel Label (003A,0203) are Type 3 and remain optional.
 - Channel Source Sequence (003A,0208) present for every channel, with exactly one item and the Code Sequence Macro core code fields (Code Value or an alternative value field, Coding Scheme Designator, Code Meaning).
 - At least one of Channel Time Skew (003A,0214) or Channel Sample Skew (003A,0215) present for every channel; each is Type 1C conditional on absence of the other.
 - If Channel Sensitivity (003A,0210) is present, Channel Sensitivity Units Sequence (003A,0211), Channel Sensitivity Correction Factor (003A,0212) and Channel Baseline (003A,0213) must be present; the units sequence must contain one item.
@@ -45,21 +45,24 @@ The preflight does not evaluate every filter-characteristics, waveform status, a
 - dciodvfy from dicom3tools==20260927 is installed from its platform wheel. The distribution publishes Windows x86_64, Linux x86_64/aarch64 and macOS binaries.
 - dcmdump from the Ubuntu dcmtk package is used only for independent structural inspection of the Channel Source Sequence in selected files. It is not the raw Waveform Data concordance oracle.
 
-The harness records the tool version, exit code and finding lines. dciodvfy non-zero exits are not automatically treated as harness failures because these intentionally incomplete fixtures are expected to violate other full-IOD requirements. Tool launch failures, missing tool output, unexpected core-preflight findings, or failures of the negative assertions fail the harness.
+The harness records the tool version, exit code and finding lines. The pinned dicom3tools wheel is dated 2026-09-27 and predates the 2026e DICOM edition; its diagnostics are therefore captured as independent evidence, not treated as the sole normative acceptance oracle. dciodvfy non-zero exits are not automatically treated as harness failures because these intentionally incomplete fixtures are expected to violate other full-IOD requirements. Tool launch failures, missing tool output, unexpected core-preflight findings, or failures of the negative assertions fail the harness.
 
 ## 4. Synthetic negative corpus
 
-Ten files are generated under a temporary directory and removed when the harness exits:
+Thirteen files are generated under a temporary directory and removed when the harness exits:
 1. Core Waveform Module baseline that passes only the explicitly implemented Type 1/1C subset.
 2. Missing File Meta Information Group Length.
 3. Missing File Meta Information Version.
 4. Missing Implementation Class UID.
-5. Missing/invalid Waveform Originality.
-6. Missing Channel Source Sequence.
-7. Missing both Channel Time Skew and Channel Sample Skew.
-8. Channel Sensitivity present without units.
-9. Channel Sensitivity present without correction factor.
-10. Acquisition Time Synchronized is Y without Multiplex Group Time Offset.
+5. Missing per-channel Waveform Bits Stored.
+6. Invalid per-channel Waveform Bits Stored outside 1..Waveform Bits Allocated.
+7. Waveform Bits Stored incorrectly placed at multiplex-group level.
+8. Missing/invalid Waveform Originality.
+9. Missing Channel Source Sequence.
+10. Missing both Channel Time Skew and Channel Sample Skew.
+11. Channel Sensitivity present without units.
+12. Channel Sensitivity present without correction factor.
+13. Acquisition Time Synchronized is Y without Multiplex Group Time Offset.
 
 Negative cases verify the preflight emits their expected deterministic issue codes. The valid baseline is not a full IOD conformance fixture.
 

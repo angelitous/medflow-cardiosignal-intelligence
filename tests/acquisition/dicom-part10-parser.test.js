@@ -277,3 +277,24 @@ test("retains an allowlisted device/acquisition provenance envelope without copy
   assert.equal(group.parsedAttributes["003A0311"].value, 60);
   assert.equal(group.parsedAttributes["54001010"].value.representation, "binary_value");
 });
+
+
+test("reads Waveform Bits Stored from each Channel Definition Sequence item", () => {
+  const result = parseDicomPart10(buildDicomWaveformFixture({
+    channelCount: 2,
+    bitsStoredByChannel: [12, 8],
+    waveformSamples: [-2048, -128, -1, 0, 2047, 127],
+  }));
+  const group = result.waveformGroups[0];
+  assert.equal(group.waveformBitsStored, null);
+  assert.deepEqual(group.waveformBitsStoredByChannel, [12, 8]);
+  assert.deepEqual(group.channelDefinitions.map((channel) => channel.waveformBitsStored), [12, 8]);
+});
+
+test("rejects missing per-channel Waveform Bits Stored", () => {
+  expectCode(() => parseDicomPart10(buildDicomWaveformFixture({ omitChannelBitsStored: true })), "MISSING_WAVEFORM_BITS_STORED");
+});
+
+test("rejects Waveform Bits Stored incorrectly placed at multiplex-group level", () => {
+  expectCode(() => parseDicomPart10(buildDicomWaveformFixture({ misplaceWaveformBitsStoredAtGroupLevel: true })), "WAVEFORM_BITS_STORED_WRONG_SCOPE");
+});

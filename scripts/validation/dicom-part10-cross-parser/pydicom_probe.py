@@ -45,6 +45,7 @@ def inspect_file(entry: dict) -> dict:
             units = getattr(definition, "ChannelSensitivityUnitsSequence", None)
             unit = units[0] if units else None
             channels.append({
+                "bits_stored": int(definition.WaveformBitsStored),
                 "channel_number": optional_number(definition, "WaveformChannelNumber"),
                 "channel_label": getattr(definition, "ChannelLabel", None),
                 "sensitivity": optional_number(definition, "ChannelSensitivity"),
@@ -64,7 +65,10 @@ def inspect_file(entry: dict) -> dict:
             "number_of_samples": int(group.NumberOfWaveformSamples),
             "sampling_frequency_hz": float(group.SamplingFrequency),
             "bits_allocated": int(group.WaveformBitsAllocated),
-            "bits_stored": int(group.WaveformBitsStored),
+            "bits_stored": (int(group.ChannelDefinitionSequence[0].WaveformBitsStored)
+                            if len({int(item.WaveformBitsStored) for item in group.ChannelDefinitionSequence}) == 1
+                            else None),
+            "bits_stored_by_channel": [int(item.WaveformBitsStored) for item in group.ChannelDefinitionSequence],
             "sample_interpretation": str(group.WaveformSampleInterpretation),
             "waveform_originality": str(getattr(group, "WaveformOriginality", "unknown")),
             "waveform_data_byte_length": len(raw_value),

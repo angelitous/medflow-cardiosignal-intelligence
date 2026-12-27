@@ -205,10 +205,11 @@
           "samplingFrequencyHz",
           "waveformBitsAllocated",
           "waveformBitsStored",
-          "waveformBitsStoredDerivation",
           "valueField",
           "decoded",
-          "parsedAttributes"
+          "parsedAttributes",
+          "waveformBitsStoredByChannel",
+          "waveformBitsStoredDerivation"
         ],
         "properties": {
           "multiplexGroupIndex": {
@@ -268,12 +269,16 @@
             ]
           },
           "waveformBitsStored": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1,
-            "maximum": 64
+            "maximum": 64,
+            "description": "A scalar only when all channel items declare the same value; null when per-channel values differ."
           },
           "waveformBitsStoredDerivation": {
-            "const": "read_from_DICOM_attribute_003A021A_Waveform_Bits_Stored"
+            "const": "read_from_ChannelDefinitionSequence_items_003A021A_per_channel"
           },
           "valueField": {
             "type": "object",
@@ -326,6 +331,16 @@
             "additionalProperties": {
               "type": "object"
             }
+          },
+          "waveformBitsStoredByChannel": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "description": "Waveform Bits Stored (003A,021A), in Channel Definition Sequence order."
           }
         }
       }

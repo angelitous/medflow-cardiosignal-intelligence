@@ -24,7 +24,7 @@ The harness creates temporary files and removes them after the run unless CARDIO
 
 Coverage includes the full Cartesian product of four ECG Waveform Storage SOP Class UIDs, three transfer syntaxes implemented by Phase 4A (Implicit VR Little Endian, Explicit VR Little Endian, Deflated Explicit VR Little Endian), and eight supported linear interpretations (SB, UB, SS, US, SL, UL, SV, UV).
 
-Additional cases exercise signed 12-bit stored values in 16-bit allocated words, two multiplex groups with two channels, and the even-length Value Field pad byte for an odd number of 8-bit samples. These fixtures are software test vectors, not clinically representative ECG recordings or full IOD conformance fixtures.
+Additional cases exercise signed 12-bit stored values in 16-bit allocated words, per-channel heterogeneous Bits Stored values, two multiplex groups with two channels, and the even-length Value Field pad byte for an odd number of 8-bit samples. These fixtures are software test vectors, not clinically representative ECG recordings or full IOD conformance fixtures.
 
 ## 4. Comparison procedure
 
@@ -35,7 +35,7 @@ For every fixture, the harness compares:
 4. Multiplex group count and sequence order.
 5. Number of channels and samples.
 6. Sampling Frequency.
-7. Waveform Bits Allocated, Waveform Bits Stored, and Waveform Sample Interpretation.
+7. Waveform Bits Allocated and Waveform Sample Interpretation at multiplex-group level, and Waveform Bits Stored per Channel Definition item.
 8. Raw Waveform Data Value Field length and SHA-256, including DICOM value padding.
 9. Decoded integer samples, after transposing pydicom's (samples, channels) matrix into MEDFLOW's channel-major representation.
 10. Channel number/label, sensitivity, correction factor, baseline, Channel Time Skew, and coded sensitivity unit identifiers.

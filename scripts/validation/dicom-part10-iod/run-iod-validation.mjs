@@ -14,6 +14,9 @@ const cases = [
   { id: "missing-file-meta-group-length", options: { omitFileMetaGroupLength: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["FILE_META_GROUP_LENGTH_MISSING"] },
   { id: "missing-file-meta-version", options: { omitFileMetaVersion: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["FILE_META_VERSION_MISSING"] },
   { id: "missing-implementation-class-uid", options: { omitImplementationClassUID: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["IMPLEMENTATION_CLASS_UID_MISSING"] },
+  { id: "missing-channel-waveform-bits-stored", options: { omitChannelBitsStored: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["WAVEFORM_BITS_STORED_MISSING"] },
+  { id: "invalid-channel-waveform-bits-stored", options: { bitsStoredByChannel: [0], includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["WAVEFORM_BITS_STORED_INVALID"] },
+  { id: "misplaced-group-waveform-bits-stored", options: { misplaceWaveformBitsStoredAtGroupLevel: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["WAVEFORM_BITS_STORED_WRONG_SCOPE"] },
   { id: "missing-waveform-originality", options: { omitWaveformOriginality: true, includeChannelSourceSequence: true, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["WAVEFORM_ORIGINALITY_INVALID_OR_MISSING"] },
   { id: "missing-channel-source", options: { includeChannelSourceSequence: false, channelTimeSkew: 0, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["CHANNEL_SOURCE_SEQUENCE_MISSING"] },
   { id: "missing-both-channel-skew-attributes", options: { includeChannelSourceSequence: true, deviceProvenance: { modality: "ECG" } }, expectedIssues: ["CHANNEL_SKEW_MISSING"] },
@@ -88,6 +91,7 @@ async function main() {
       external.push({
         fixture: record.id,
         tool: "dciodvfy",
+        interpretation: "diagnostic_only; dicom3tools 2026-09-27 predates DICOM 2026e and its IOD dictionary may not encode all 2026e requirements",
         exitCode: iod.status,
         findings: summarizeFindings(iod.output),
         note: "Fixtures intentionally omit full IOD modules; findings are recorded and are not a conformant-fixture pass.",

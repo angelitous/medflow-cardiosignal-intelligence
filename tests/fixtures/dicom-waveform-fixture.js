@@ -112,6 +112,7 @@ function channelSource(explicitVr, options, channelIndex) {
 }
 
 function channelDefinition(explicitVr, options, channelIndex) {
+  const bitsAllocated = options.bitsAllocated ?? SAMPLE_WIDTHS[options.interpretation ?? "SS"];
   const channelLabelBytes = options.channelLabelBytes?.[channelIndex];
   const channelLabel = options.channelLabels?.[channelIndex] ?? (channelIndex === 0 ? "II" : "CH" + (channelIndex + 1));
   const channelLabelValue = channelLabelBytes
@@ -130,6 +131,7 @@ function channelDefinition(explicitVr, options, channelIndex) {
     ...(!options.omitChannelBaseline ? [element("003A0213", "DS", text("0"), explicitVr)] : []),
     ...(options.channelTimeSkew !== undefined ? [element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr)] : []),
     ...(options.channelSampleSkew !== undefined ? [element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr)] : []),
+    ...(!options.omitChannelBitsStored ? [element("003A021A", "US", u16(options.bitsStoredByChannel?.[channelIndex] ?? options.bitsStored ?? bitsAllocated), explicitVr)] : []),
   ];
   return Buffer.concat(values);
 }
@@ -182,7 +184,7 @@ function waveformGroup(explicitVr, options = {}) {
     element("003A001A", "DS", text(String(options.samplingFrequencyValue ?? options.samplingFrequencyHz ?? 500)), explicitVr),
     ...(options.multiplexGroupLabel ? [element("003A0020", "SH", text(options.multiplexGroupLabel), explicitVr)] : []),
     sequence("003A0200", definitions, explicitVr, options.undefinedSequences === true),
-    element("003A021A", "US", u16(options.bitsStored ?? bitsAllocated), explicitVr),
+    ...(options.misplaceWaveformBitsStoredAtGroupLevel ? [element("003A021A", "US", u16(options.bitsStored ?? bitsAllocated), explicitVr)] : []),
     ...(options.multiplexGroupUID ? [element("003A0310", "UI", text(options.multiplexGroupUID), explicitVr)] : []),
     ...(options.powerlineFrequency !== undefined ? [element("003A0311", "DS", text(String(options.powerlineFrequency)), explicitVr)] : []),
     element("54001004", "US", u16(bitsAllocated), explicitVr),
