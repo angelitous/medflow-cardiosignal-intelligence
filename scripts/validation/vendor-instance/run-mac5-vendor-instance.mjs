@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,16 +40,62 @@ function parseArgs(argv) {
   return { inputPath: path.resolve(positional[0]), reportPath, sourceAttestation, maxFileBytes };
 }
 
-function failureReport(code, source = null, extra = {}) {
+function failureReport(code, source, sourceAttestation, preflight) {
+  const independent = preflight?.status === "PASS" ? preflight.result : null;
+  const transferSyntaxUID = independent?.file_meta?.transfer_syntax_uid ?? "";
+  const sopClassUID = independent?.dataset?.sop_class_uid ?? "";
+  const knownDeviceTransferSyntax = new Set([
+    "1.2.840.10008.1.2",
+    "1.2.840.10008.1.2.1",
+    "1.2.840.10008.1.2.2",
+  ]).has(transferSyntaxUID);
+  const parserSupportsTransferSyntax = new Set([
+    "1.2.840.10008.1.2",
+    "1.2.840.10008.1.2.1",
+  ]).has(transferSyntaxUID);
+  const outcome = code === "UNSUPPORTED_TRANSFER_SYNTAX"
+    ? "PARSER_UNSUPPORTED_TRANSFER_SYNTAX"
+    : "PARSER_REJECTED";
+
   return {
     schema_version: "cardiosignal.mac5-vendor-instance-assessment/1.0",
     profile_id: "ge-healthcare.mac5.v3.00-sp01",
-    outcome: code,
+    outcome,
     source,
-    parser_failure: { code },
+    reported_device_identity: {
+      manufacturer_matches_profile: false,
+      model_matches_profile: false,
+      software_version_matches_profile: false,
+      exact_profile_identity_match: false,
+      identity_authenticity: "NOT_VERIFIED",
+    },
+    dicom: {
+      sop_class_uid: sopClassUID,
+      transfer_syntax_uid: transferSyntaxUID,
+      transfer_syntax_device_support: knownDeviceTransferSyntax ? "DOCUMENTED_SUPPORTED" : "NOT_DOCUMENTED_SUPPORTED",
+      transfer_syntax_parser_support: transferSyntaxUID
+        ? parserSupportsTransferSyntax ? "SUPPORTED" : "NOT_SUPPORTED"
+        : "NOT_ASSESSED",
+      waveform_group_count: 0,
+    },
+    waveform_groups: [],
+    coded_value_assessment: {
+      channel_source_exact_matches: 0,
+      channel_source_version_unconfirmed: 0,
+      channel_source_not_documented: 0,
+      channel_source_resolution_review: 0,
+      display_meaning_differences: 0,
+      display_meaning_differences_do_not_change_code_identity: true,
+    },
+    checks: [],
+    independent_parser_concordance: {
+      status: "NOT_RUN",
+      reason: "CARDIOSIGNAL_PARSE_DID_NOT_COMPLETE",
+      compared_fields: [],
+    },
     evidence_assessment: {
       manufacturer_documentation_profile_consistency: "NOT_ASSESSED",
-      source_file_sha256_calculated: source ? "PASS" : "NOT_RUN",
+      source_file_sha256_calculated: "PASS",
       independent_parser_concordance: "NOT_RUN",
       actual_device_instance: "NOT_INDEPENDENTLY_VERIFIED",
       full_iod_conformance: "NOT_CLAIMED",
@@ -56,12 +103,24 @@ function failureReport(code, source = null, extra = {}) {
       metrology: "NOT_ESTABLISHED",
       clinical_validation: "NOT_ESTABLISHED",
     },
+    provenance_attestation: {
+      status: sourceAttestation,
+      meaning: sourceAttestation === "USER_ATTESTED_EXPORT"
+        ? "USER_ATTESTED_NOT_INDEPENDENTLY_VERIFIED"
+        : "NOT_PROVIDED",
+    },
+    parser_failure: {
+      code,
+      independent_preflight_status: preflight?.status ?? "NOT_RUN",
+      independent_preflight_reason: preflight?.reason ?? null,
+      independent_profile_status: independent?.status ?? null,
+    },
     limitations: [
       "The supplied file could not be evaluated by the constrained CardioSignal Part 10 parser.",
       "This failure does not prove that the file is invalid DICOM; it may be outside the current parser profile.",
+      "The independent pydicom preflight, when available, is not a complete DICOM IOD validation.",
       "No device authenticity, physical calibration, metrology or clinical claim is made.",
     ],
-    ...extra,
   };
 }
 
@@ -146,15 +205,9 @@ async function main() {
         : "PARSER_REJECTED_INPUT";
     report = failureReport(code, {
       byte_length: bytes.byteLength,
-      sha256: pydicomPreflight.status === "PASS" ? pydicomPreflight.result.source.sha256 : null,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
       digest_scope: "ENTIRE_RECEIVED_DICOM_PART10_FILE",
-    }, {
-      independent_preflight_status: pydicomPreflight.status,
-      independent_preflight_reason: pydicomPreflight.reason ?? null,
-      device_transfer_syntax_support: pydicomPreflight.status === "PASS"
-        ? pydicomPreflight.result.file_meta?.transfer_syntax_uid
-        : null,
-    });
+    }, args.sourceAttestation, pydicomPreflight);
   }
 
   const output = JSON.stringify(report, null, 2) + "\n";
