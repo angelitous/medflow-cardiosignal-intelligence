@@ -2,7 +2,7 @@ const FIELD_STATES = new Set(["PRESENT", "ABSENT", "UNKNOWN", "NOT_APPLICABLE", 
 const VALIDATION_STATES = new Set(["PASS", "FAIL", "NOT_RUN", "NOT_ESTABLISHED", "NOT_APPLICABLE", "REQUIRES_REVIEW"]);
 const SAMPLE_INTERPRETATIONS = new Set(["SB", "UB", "SS", "US", "SL", "UL", "SV", "UV"]);
 const PROFILE_STATUSES = new Set(["uncharacterized", "partially_characterized", "characterized", "retired"]);
-const UID_PATTERN = /^[0-9]+(?:\\.[0-9]+)+$/;
+const UID_PATTERN = /^[0-9]+(?:\.[0-9]+)+$/;
 
 export class DeviceProfileV2ValidationError extends Error {
   constructor(issues) {

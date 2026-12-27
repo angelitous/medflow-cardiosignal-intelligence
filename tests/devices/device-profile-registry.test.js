@@ -81,3 +81,12 @@ test("registry rejects duplicate profile identifiers", () => {
     /Duplicate device profile_id/
   );
 });
+
+test("DeviceProfile v2 rejects malformed dotted numeric DICOM UIDs", () => {
+  const malformed = structuredClone(profile);
+  malformed.interfaces.sop_classes[0].uid = "1x840x10008x5x1x4x1x1x9x1x1";
+  assert.throws(
+    () => validateDeviceProfileV2(malformed),
+    /must be a dotted numeric UID/
+  );
+});
