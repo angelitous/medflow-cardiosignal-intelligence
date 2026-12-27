@@ -60,7 +60,7 @@ async function main() {
   }
 }
 
-main().catch(() => {
-  process.stderr.write("MAC5_SYNTHETIC_CROSS_PARSER_VALIDATION_FAILED\n");
+main().catch((error) => {
+  process.stderr.write("MAC5_SYNTHETIC_CROSS_PARSER_VALIDATION_FAILED: " + String(error?.name ?? "Error") + ": " + String(error?.message ?? "unknown") + "\\n");
   process.exitCode = 1;
 });
