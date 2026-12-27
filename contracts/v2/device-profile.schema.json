@@ -53,6 +53,171 @@
         "NOT_APPLICABLE",
         "REQUIRES_REVIEW"
       ]
+    },
+    "manufacturer_documented_coded_value_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code_value",
+        "coding_scheme_designator",
+        "coding_scheme_version",
+        "code_meaning",
+        "condition",
+        "source_comment",
+        "evidence_ref"
+      ],
+      "properties": {
+        "code_value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coding_scheme_designator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coding_scheme_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "code_meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "manufacturer_documented_coded_value_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "set_id",
+        "sequence_name",
+        "sequence_tag",
+        "role",
+        "context_status",
+        "source_pages",
+        "entries",
+        "evidence_ref"
+      ],
+      "properties": {
+        "set_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence_tag": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9A-Fa-f]{8}$"
+        },
+        "role": {
+          "enum": [
+            "CHANNEL_SOURCE",
+            "CONCEPT_NAME",
+            "UNSCOPED",
+            "MEASUREMENT_UNITS",
+            "CHANNEL_SENSITIVITY_UNITS"
+          ]
+        },
+        "context_status": {
+          "enum": [
+            "EXPLICIT_SEQUENCE_CONTEXT",
+            "NOT_IDENTIFIED"
+          ]
+        },
+        "source_pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/manufacturer_documented_coded_value_entry"
+          }
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "context_status": {
+                "const": "EXPLICIT_SEQUENCE_CONTEXT"
+              }
+            },
+            "required": [
+              "context_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sequence_tag": {
+                "type": "string",
+                "pattern": "^[0-9A-Fa-f]{8}$"
+              },
+              "role": {
+                "not": {
+                  "const": "UNSCOPED"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "context_status": {
+                "const": "NOT_IDENTIFIED"
+              }
+            },
+            "required": [
+              "context_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sequence_tag": {
+                "type": "null"
+              },
+              "role": {
+                "const": "UNSCOPED"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "properties": {
@@ -511,6 +676,13 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "manufacturer_documented_coded_value_sets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/manufacturer_documented_coded_value_set"
       }
     }
   }
