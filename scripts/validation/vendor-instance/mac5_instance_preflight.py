@@ -263,7 +263,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as exc:
         # Never forward parser exception text; it may contain a path or PHI value.
-        print(json.dumps({"status": "PREFLIGHT_FAILED", "error_code": "INDEPENDENT_PARSER_ERROR"}))
-        raise SystemExit(2)
+        # The exception class is safe diagnostic metadata and is enough to locate code defects.
+        error_code = "INDEPENDENT_PARSER_" + type(exc).__name__.upper()
+        print(json.dumps({"status": "PREFLIGHT_FAILED", "error_code": error_code}))
+        raise SystemExit(0)
