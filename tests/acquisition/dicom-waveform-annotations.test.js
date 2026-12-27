@@ -261,7 +261,7 @@ test("Concept Code and Modifier roles do not inherit the Concept Name CID 3335 c
 
 test("Long Code Value and URN Code Value are preserved without false CID 3335 membership", () => {
   const long = resolveDicomCodeEntry({
-    longCodeValue: "urn:oid:1.2.3.4.5.6.7.8.9",
+    longCodeValue: "vendor-ecg-annotation-concept-value-longer-than-sixteen-chars",
     codingSchemeDesignator: "99VENDOR"
   }, { role: "concept_name" });
   const urn = resolveDicomCodeEntry({
