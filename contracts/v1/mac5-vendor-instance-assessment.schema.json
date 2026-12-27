@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v1/mac5-vendor-instance-assessment.schema.json",
+  "title": "CardioSignal MAC 5 Vendor Instance Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "outcome",
+    "source",
+    "reported_device_identity",
+    "dicom",
+    "waveform_groups",
+    "coded_value_assessment",
+    "checks",
+    "independent_parser_concordance",
+    "evidence_assessment",
+    "provenance_attestation",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cardiosignal.mac5-vendor-instance-assessment/1.0"
+    },
+    "profile_id": {
+      "const": "ge-healthcare.mac5.v3.00-sp01"
+    },
+    "outcome": {
+      "enum": [
+        "DOCUMENTATION_PROFILE_DEVIATION",
+        "REQUIRES_REVIEW",
+        "PROFILE_CONSISTENT_ORIGIN_UNVERIFIED",
+        "OUTSIDE_DOCUMENTED_MAC5_12_LEAD_PROFILE",
+        "PARSER_REJECTED",
+        "PARSER_UNSUPPORTED_TRANSFER_SYNTAX"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byte_length",
+        "sha256",
+        "digest_scope"
+      ],
+      "properties": {
+        "byte_length": {
+          "type": "integer",
+          "minimum": 132
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "digest_scope": {
+          "const": "ENTIRE_RECEIVED_DICOM_PART10_FILE"
+        }
+      }
+    },
+    "reported_device_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer_matches_profile",
+        "model_matches_profile",
+        "software_version_matches_profile",
+        "exact_profile_identity_match",
+        "identity_authenticity"
+      ],
+      "properties": {
+        "manufacturer_matches_profile": {
+          "type": "boolean"
+        },
+        "model_matches_profile": {
+          "type": "boolean"
+        },
+        "software_version_matches_profile": {
+          "type": "boolean"
+        },
+        "exact_profile_identity_match": {
+          "type": "boolean"
+        },
+        "identity_authenticity": {
+          "const": "NOT_VERIFIED"
+        }
+      }
+    },
+    "dicom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sop_class_uid",
+        "transfer_syntax_uid",
+        "transfer_syntax_device_support",
+        "transfer_syntax_parser_support",
+        "waveform_group_count"
+      ],
+      "properties": {
+        "sop_class_uid": {
+          "type": "string"
+        },
+        "transfer_syntax_uid": {
+          "type": "string"
+        },
+        "transfer_syntax_device_support": {
+          "enum": [
+            "DOCUMENTED_SUPPORTED",
+            "NOT_DOCUMENTED_SUPPORTED"
+          ]
+        },
+        "transfer_syntax_parser_support": {
+          "type": "string"
+        },
+        "waveform_group_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "waveform_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_index",
+          "originality_matches",
+          "channel_count",
+          "sample_count",
+          "sampling_frequency_hz",
+          "waveform_data_sha256",
+          "channel_sample_sha256"
+        ],
+        "properties": {
+          "group_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "originality_matches": {
+            "type": "boolean"
+          },
+          "channel_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sampling_frequency_hz": {
+            "type": "number",
+            "minimum": 0
+          },
+          "waveform_data_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "channel_sample_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "coded_value_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel_source_exact_matches",
+        "channel_source_version_unconfirmed",
+        "channel_source_not_documented",
+        "channel_source_resolution_review",
+        "display_meaning_differences",
+        "display_meaning_differences_do_not_change_code_identity"
+      ],
+      "properties": {
+        "channel_source_exact_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "channel_source_version_unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "channel_source_not_documented": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "channel_source_resolution_review": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "display_meaning_differences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "display_meaning_differences_do_not_change_code_identity": {
+          "const": true
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "status",
+          "location"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INFO",
+              "REQUIRES_REVIEW"
+            ]
+          },
+          "location": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "independent_parser_concordance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "compared_fields"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "MISMATCH",
+            "NOT_RUN"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "compared_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL"
+                ]
+              }
+            }
+          }
+        },
+        "validator": {
+          "type": "string"
+        },
+        "validator_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "evidence_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer_documentation_profile_consistency",
+        "source_file_sha256_calculated",
+        "independent_parser_concordance",
+        "actual_device_instance",
+        "full_iod_conformance",
+        "physical_calibration",
+        "metrology",
+        "clinical_validation"
+      ],
+      "properties": {
+        "manufacturer_documentation_profile_consistency": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_ASSESSED"
+          ]
+        },
+        "source_file_sha256_calculated": {
+          "const": "PASS"
+        },
+        "independent_parser_concordance": {
+          "enum": [
+            "PASS",
+            "MISMATCH",
+            "NOT_RUN"
+          ]
+        },
+        "actual_device_instance": {
+          "const": "NOT_INDEPENDENTLY_VERIFIED"
+        },
+        "full_iod_conformance": {
+          "const": "NOT_CLAIMED"
+        },
+        "physical_calibration": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "metrology": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "clinical_validation": {
+          "const": "NOT_ESTABLISHED"
+        }
+      }
+    },
+    "provenance_attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "meaning"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_PROVIDED",
+            "USER_ATTESTED_EXPORT"
+          ]
+        },
+        "meaning": {
+          "enum": [
+            "NOT_PROVIDED",
+            "USER_ATTESTED_NOT_INDEPENDENTLY_VERIFIED"
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
