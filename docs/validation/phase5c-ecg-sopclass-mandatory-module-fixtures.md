@@ -56,7 +56,9 @@ The 12-Lead ECG IOD additionally limits Number of Waveform Samples to 16384 per 
 
 ## 5. Pinned-validator edition mismatch
 
-The Ambulatory ECG module table in DICOM 2026e marks Acquisition Context as **User Option (U)**; the synthetic Ambulatory fixture therefore correctly omits Acquisition Context Sequence. The pinned dicom3tools/dciodvfy wheel (2026-09-27) predates the 2026e edition and reports one stale finding requiring AcquisitionContextSequence as Type 2 for Ambulatory ECG. The runner records this exact message as a known edition mismatch only for the Ambulatory fixture. It does not add a sequence against the current normative module table, and it does not suppress other errors or the same message for another SOP Class. Any unrecognized external IOD error remains a CI failure.
+The Ambulatory ECG module table in DICOM 2026e marks Acquisition Context as **User Option (U)**; the synthetic Ambulatory fixture therefore correctly omits Acquisition Context Sequence. The pinned dicom3tools/dciodvfy wheel (2026-09-27) predates the 2026e edition and reports one stale finding requiring AcquisitionContextSequence as Type 2 for Ambulatory ECG. The runner records this exact message as a known edition mismatch only for the Ambulatory fixture. It does not add a sequence against the current normative module table.
+
+The pinned dciodvfy build also returns `Error - Information Object Not found` for the General 32-bit ECG SOP Class. This is recorded as a validator-capability gap for that exact fixture, not as a valid conformance result: the preflight and production parser tests still run, but dciodvfy contributes no IOD coverage for that SOP Class in this run. The runner only classifies this exact message as a known limitation for General 32-bit ECG. It does not suppress other errors or the same message for another SOP Class. Any unrecognized external IOD error remains a CI failure.
 
 ## 5. Independent validation
 

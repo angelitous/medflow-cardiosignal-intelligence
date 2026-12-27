@@ -95,6 +95,10 @@ const KNOWN_2026E_DICTIONARY_MISMATCH = new Map([
     "ambulatory-ecg",
     "Error - Missing attribute Type 2 Required Element=<AcquisitionContextSequence> Module=<AcquisitionContext>",
   ],
+  [
+    "general-32-bit-ecg",
+    "Error - Information Object Not found",
+  ],
 ]);
 
 function classifyExternalErrors(fixtureId, errors) {
