@@ -21,6 +21,9 @@ const IMPLICIT_VR = new Map([
   ["00080022", "DA"], ["0008002A", "DT"], ["00080032", "TM"], ["00080060", "CS"],
   ["00080070", "LO"], ["00081010", "SH"], ["00081090", "LO"],
   ["00080100", "SH"], ["00080102", "SH"], ["00080103", "SH"], ["00080104", "LO"],
+  ["00080105", "CS"], ["00080106", "DT"], ["00080107", "DT"], ["0008010B", "CS"],
+  ["0008010D", "UI"], ["0008010F", "CS"], ["00080117", "UI"], ["00080118", "UI"],
+  ["00080119", "UC"], ["00080120", "UR"], ["00080121", "SQ"], ["00080122", "LO"],
   ["0040A043", "SQ"], ["0040A0B0", "US"], ["0040A130", "CS"], ["0040A132", "UL"],
   ["0040A138", "DS"], ["0040A13A", "DT"], ["0040A168", "SQ"], ["0040A180", "US"],
   ["0040A195", "SQ"], ["0040A30A", "DS"], ["004008EA", "SQ"], ["00700006", "UT"],
@@ -74,6 +77,11 @@ const KEYWORDS = new Map([
   ["54001004", "waveformBitsAllocated"], ["54001006", "waveformSampleInterpretation"],
   ["5400100A", "waveformPaddingValue"], ["54001010", "waveformData"], ["00080100", "codeValue"],
   ["00080102", "codingSchemeDesignator"], ["00080104", "codeMeaning"],
+  ["00080105", "mappingResource"], ["00080106", "contextGroupVersion"], ["00080107", "contextGroupLocalVersion"],
+  ["0008010B", "contextGroupExtensionFlag"], ["0008010D", "contextGroupExtensionCreatorUID"],
+  ["0008010F", "contextIdentifier"], ["00080117", "contextUID"], ["00080118", "mappingResourceUID"],
+  ["00080119", "longCodeValue"], ["00080120", "urnCodeValue"], ["00080121", "equivalentCodeSequence"],
+  ["00080122", "mappingResourceName"],
   ["0040A043", "conceptNameCodeSequence"], ["0040A0B0", "referencedWaveformChannels"],
   ["0040A130", "temporalRangeType"], ["0040A132", "referencedSamplePositions"],
   ["0040A138", "referencedTimeOffsetsSeconds"], ["0040A13A", "referencedDateTimes"],
@@ -87,7 +95,7 @@ const IMPLICIT_SEQUENCE_TAGS = new Set([
   "54000100", "003A0200", "003A0208", "003A0209", "003A020A", "003A0211", "003A0312",
   "003A0318", "003A0319", "003A0321", "003A0323", "003A0325", "003A0326", "003A0328",
   "003A032A", "003A032C", "003A032D",
-  "0040A043", "0040A168", "0040A195", "004008EA", "0040B020",
+  "0040A043", "0040A168", "0040A195", "004008EA", "0040B020", "00080121",
 ]);
 const ITEM_TAG = 0xfffee000;
 const ITEM_DELIMITATION_TAG = 0xfffee00d;
@@ -469,7 +477,34 @@ function decodeWaveformPaddingValue(bytes, interpretation, offset) {
   return Number(value);
 }
 
-function mapCodeSequence(elements, tag) {
+function mapCodeSequence(elements, tag, depth = 0) {
+  if (depth > 8) fail("CODE_SEQUENCE_NESTING_LIMIT_EXCEEDED", "Equivalent Code Sequence nesting exceeds the configured mapping limit", null, tag);
+  const items = elementValue(elements, tag);
+  if (!Array.isArray(items)) return [];
+  const asArray = (value) => value === undefined || value === null ? [] : Array.isArray(value) ? value : [value];
+  return items.map((item) => ({
+    codeValue: textValue(item, "00080100") ?? null,
+    codingSchemeDesignator: textValue(item, "00080102") ?? null,
+    codingSchemeVersion: textValue(item, "00080103") ?? null,
+    codeMeaning: textValue(item, "00080104") ?? null,
+    mappingResource: textValue(item, "00080105") ?? null,
+    contextGroupVersion: textValue(item, "00080106") ?? null,
+    contextGroupLocalVersion: textValue(item, "00080107") ?? null,
+    contextGroupExtensionFlag: textValue(item, "0008010B") ?? null,
+    contextGroupExtensionCreatorUID: textValue(item, "0008010D") ?? null,
+    contextIdentifier: textValue(item, "0008010F") ?? null,
+    contextUID: textValue(item, "00080117") ?? null,
+    mappingResourceUID: textValue(item, "00080118") ?? null,
+    longCodeValue: textValue(item, "00080119") ?? null,
+    urnCodeValue: textValue(item, "00080120") ?? null,
+    equivalentCodeSequence: mapCodeSequence(item, "00080121", depth + 1),
+    mappingResourceName: textValue(item, "00080122") ?? null,
+    parsedAttributes: parsedAttributes(item),
+    sourceAttributes: mapToObject(item),
+  }));
+}
+
+
   const items = elementValue(elements, tag);
   if (!Array.isArray(items)) return [];
   return items.map((item) => ({

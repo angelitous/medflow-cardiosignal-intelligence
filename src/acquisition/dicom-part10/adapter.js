@@ -42,7 +42,11 @@ export function decodeDicomPart10Waveforms(input, options = {}) {
   const { decoder = decodeDicomWaveformMultiplex, ...parserOptions } = options;
   if (typeof decoder !== "function") throw new TypeError("decoder must be a function");
   const parsed = parseDicomPart10(input, parserOptions);
-  const annotationAssessment = resolveDicomWaveformAnnotations(parsed.waveformAnnotations ?? [], parsed.waveformGroups);
+  const annotationAssessment = resolveDicomWaveformAnnotations(
+    parsed.waveformAnnotations ?? [],
+    parsed.waveformGroups,
+    { sopClassUID: parsed.dataset.sopClassUID }
+  );
   const groups = parsed.waveformGroups.map((group, index) => {
     const bitsStoredByChannel = group.waveformBitsStoredByChannel;
     const decoderBitsStored = Math.max(...bitsStoredByChannel);

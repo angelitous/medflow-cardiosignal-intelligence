@@ -1,0 +1,880 @@
+{
+  "schema_version": "cardiosignal.dicom-waveform-annotation-registry/1.0",
+  "registry_id": "cardiosignal.dicom.waveform-annotation",
+  "registry_version": "1.0.0",
+  "snapshot_created_at": "2026-12-27",
+  "normative_snapshot": {
+    "dicom_ps3_3": "2026a",
+    "dicom_ps3_16": "2026e",
+    "dicom_ps3_6": "current-at-snapshot",
+    "coding_scheme_policy": "Code identity uses coding scheme designator and code value; Code Meaning is not identity.",
+    "sources": [
+      "https://dicom.nema.org/medical/dicom/2026a/output/chtml/part03/sect_C.10.10.html",
+      "https://dicom.nema.org/medical/dicom/2026a/output/chtml/part03/sect_8.8.html",
+      "https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_3335.html",
+      "https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_82.html",
+      "https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_7.2.3.html"
+    ]
+  },
+  "coding_schemes": {
+    "MDC": {
+      "name": "Medical Device Communications",
+      "identity": "coding_scheme_designator+code_value",
+      "version_policy": "Coding Scheme Version is preserved; CID 3335 snapshot does not pin a required MDC scheme version."
+    },
+    "UCUM": {
+      "name": "Unified Code for Units of Measure",
+      "case_sensitive": true,
+      "membership_policy": "Delegated; the complete UCUM set is not embedded in this registry."
+    }
+  },
+  "context_groups": {
+    "82": {
+      "keyword": "MeasurementUnit",
+      "name": "Measurement Unit",
+      "mapping_resource": "DCMR",
+      "context_identifier": "82",
+      "context_uid": null,
+      "context_group_version": null,
+      "extensibility": "UCUM_CASE_SENSITIVE",
+      "snapshot_scope": "NOT_MATERIALIZED",
+      "completeness": "DELEGATED_TO_UCUM",
+      "coding_scheme_designator": "UCUM",
+      "source_url": "https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_82.html",
+      "notes": [
+        "CID 82 comprises the case-sensitive codes of UCUM. This repository does not embed the entire UCUM catalogue."
+      ]
+    },
+    "3335": {
+      "keyword": "ECGAnnotation",
+      "name": "ECG Annotation",
+      "mapping_resource": "DCMR",
+      "context_identifier": "3335",
+      "context_uid": "1.2.840.10008.6.1.62",
+      "context_group_version": "20261117",
+      "extensibility": "EXTENSIBLE",
+      "snapshot_scope": "PUBLISHED_BASE_TERMS_ONLY",
+      "completeness": "INCOMPLETE_FOR_PRECOORDINATED_TERMS",
+      "coding_scheme_designator": "MDC",
+      "source_url": "https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_3335.html",
+      "notes": [
+        "The official DICOM table enumerates base terms from ISO/IEEE 11073-10102 hierarchies.",
+        "Pre-coordinated terms and discriminator values are part of CID 3335 but the complete current list requires ISO/IEEE 11073-10102.",
+        "This registry intentionally does not claim completeness and never rejects an unlisted term solely for absence from this base-term snapshot."
+      ],
+      "terms": [
+        {
+          "term_id": "MDC:10:256",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:256",
+          "canonical_meaning": "P wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_PWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:320",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:320",
+          "canonical_meaning": "P' wave (second deflection in P wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_PPWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:384",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:384",
+          "canonical_meaning": "P'' wave (third deflection in P wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_PPPWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:448",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:448",
+          "canonical_meaning": "Q wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_QWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:512",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:512",
+          "canonical_meaning": "QS wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_QSWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:576",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:576",
+          "canonical_meaning": "R wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_RWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:640",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:640",
+          "canonical_meaning": "R' wave (second deflection in R Wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_RRWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:704",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:704",
+          "canonical_meaning": "R'' wave (third deflection in R Wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_RRRWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:768",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:768",
+          "canonical_meaning": "Notch",
+          "equivalent_reference_id": "MDC_ECG_WAVC_NOTCH",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:832",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:832",
+          "canonical_meaning": "S wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_SWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:896",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:896",
+          "canonical_meaning": "S' wave (second deflection in S Wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_SSWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:960",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:960",
+          "canonical_meaning": "S'' wave (third deflection in S Wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_SSSWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1024",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1024",
+          "canonical_meaning": "T wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_TWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1088",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1088",
+          "canonical_meaning": "T' wave (second deflection in T Wave)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_TTWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1152",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1152",
+          "canonical_meaning": "U wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_UWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1216",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1216",
+          "canonical_meaning": "Delta wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_DELTA",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1280",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1280",
+          "canonical_meaning": "Isoelectric region from global QRS onset to specific lead onset",
+          "equivalent_reference_id": "MDC_ECG_WAVC_IWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1344",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1344",
+          "canonical_meaning": "Isoelectric region from specific lead QRS Offset to global offset",
+          "equivalent_reference_id": "MDC_ECG_WAVC_KWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1408",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1408",
+          "canonical_meaning": "Osborne wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_JWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1472",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1472",
+          "canonical_meaning": "Entire Beat (Pon to Toff, excluding U)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_PQRSTWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1536",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1536",
+          "canonical_meaning": "Entire Beat (Qon to Toff, excluding P and U)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_QRSTWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1600",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1600",
+          "canonical_meaning": "Entire QRS (excluding P, T and U)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_QRSWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1664",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1664",
+          "canonical_meaning": "TU fused wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_TUWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1728",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1728",
+          "canonical_meaning": "Ventricular flutter wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_VFLWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1792",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1792",
+          "canonical_meaning": "Atrial flutter wave",
+          "equivalent_reference_id": "MDC_ECG_WAVC_AFLWAVE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1856",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1856",
+          "canonical_meaning": "Isoelectric point or segment",
+          "equivalent_reference_id": "MDC_ECG_WAVC_ISO",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1920",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1920",
+          "canonical_meaning": "PR Segment",
+          "equivalent_reference_id": "MDC_ECG_WAVC_PRSEG",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:1984",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:1984",
+          "canonical_meaning": "ST Segment",
+          "equivalent_reference_id": "MDC_ECG_WAVC_STSEG",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2048",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2048",
+          "canonical_meaning": "J-point",
+          "equivalent_reference_id": "MDC_ECG_WAVC_STJ",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2112",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2112",
+          "canonical_meaning": "ST measurement point",
+          "equivalent_reference_id": "MDC_ECG_WAVC_STM",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2176",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2176",
+          "canonical_meaning": "Isolated QRS-like artifact",
+          "equivalent_reference_id": "MDC_ECG_WAVC_ARFCT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2240",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2240",
+          "canonical_meaning": "Calibration pulse (individual pulse)",
+          "equivalent_reference_id": "MDC_ECG_WAVC_CALP",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2304",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2304",
+          "canonical_meaning": "ST change",
+          "equivalent_reference_id": "MDC_ECG_WAVC_STCH",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2368",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2368",
+          "canonical_meaning": "T-wave change",
+          "equivalent_reference_id": "MDC_ECG_WAVC_TCH",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:2432",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:2432",
+          "canonical_meaning": "Ventricular Activation Time",
+          "equivalent_reference_id": "MDC_ECG_WAVC_VAT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:4096",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:4096",
+          "canonical_meaning": "Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:4352",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:4352",
+          "canonical_meaning": "atrium Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_ATR",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:4608",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:4608",
+          "canonical_meaning": "right atrium Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_ATR_R",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:4864",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:4864",
+          "canonical_meaning": "left atrium Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_ATR_L",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:5120",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:5120",
+          "canonical_meaning": "ventricular Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_V",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:5376",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:5376",
+          "canonical_meaning": "right ventricle Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_V_R",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:5632",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:5632",
+          "canonical_meaning": "left ventricle Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_V_L",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:5888",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:5888",
+          "canonical_meaning": "transthoracic Antibradycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_PACE_EXT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:6144",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:6144",
+          "canonical_meaning": "Antitachycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_ATPACE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:6400",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:6400",
+          "canonical_meaning": "atrium Antitachycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_ATPACE_ATR",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:6656",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:6656",
+          "canonical_meaning": "ventricle Antitachycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_ATPACE_V",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:6912",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:6912",
+          "canonical_meaning": "transthoracic Antitachycardia pace spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_ATPACE_EXT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:7168",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:7168",
+          "canonical_meaning": "Cardioversion spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_CDVS",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:7424",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:7424",
+          "canonical_meaning": "atrium Cardioversion spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_CDVS_ATR",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:7680",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:7680",
+          "canonical_meaning": "ventricle Cardioversion spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_CDVS_V",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:7936",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:7936",
+          "canonical_meaning": "transthoracic Cardioversion spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_CDVS_EXT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11520",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11520",
+          "canonical_meaning": "Defibrillation spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_DEFIB",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11776",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11776",
+          "canonical_meaning": "atrium Defibrillation spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_DEFIB_ATR",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:12032",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:12032",
+          "canonical_meaning": "ventricle Defibrillation spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_DEFIB_V",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:12288",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:12288",
+          "canonical_meaning": "transthoracic Defibrillation spike",
+          "equivalent_reference_id": "MDC_ECG_WAVP_DEFIB_EXT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8192",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8192",
+          "canonical_meaning": "Heart beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8208",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8208",
+          "canonical_meaning": "Normal beat (sinus beat, normal conduction)",
+          "equivalent_reference_id": "MDC_ECG_BEAT_NORMAL",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8224",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8224",
+          "canonical_meaning": "Abnormal beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_ABNORMAL",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8240",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8240",
+          "canonical_meaning": "Dominant beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_DOMINANT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8256",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8256",
+          "canonical_meaning": "Supraventricular premature contraction",
+          "equivalent_reference_id": "MDC_ECG_BEAT_SV_P_C",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8272",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8272",
+          "canonical_meaning": "Atrial premature contraction (beat)",
+          "equivalent_reference_id": "MDC_ECG_BEAT_ATR_P_C",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8288",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8288",
+          "canonical_meaning": "Junctional (nodal) premature contraction",
+          "equivalent_reference_id": "MDC_ECG_BEAT_JUNC_P_C",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8304",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8304",
+          "canonical_meaning": "Aberrated atrial premature beat (Ashman beat)",
+          "equivalent_reference_id": "MDC_ECG_BEAT_ATR_P_C_ABERR",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8320",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8320",
+          "canonical_meaning": "Non-conducted p-wave (blocked)",
+          "equivalent_reference_id": "MDC_ECG_BEAT_ATR_PWAVE_BLK",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8336",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8336",
+          "canonical_meaning": "Ventricular premature contraction beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_V_P_C",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8352",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8352",
+          "canonical_meaning": "Fusion of ventricular and normal beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_V_P_C_FUSION",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8368",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8368",
+          "canonical_meaning": "R-on-T premature ventricular beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_V_P_C_RonT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8384",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8384",
+          "canonical_meaning": "Supraventricular escape beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_SV_ESC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8400",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8400",
+          "canonical_meaning": "Atrial escape beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_ATR_ESC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8416",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8416",
+          "canonical_meaning": "Junctional (nodal) escape beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_JUNC_ESC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8432",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8432",
+          "canonical_meaning": "Ventricular escape beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_V_ESC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8448",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8448",
+          "canonical_meaning": "Bundle branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BB_BLK",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8464",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8464",
+          "canonical_meaning": "Left bundle branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_LBB_BLK_COMP",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8480",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8480",
+          "canonical_meaning": "Incomplete left bundle branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_LBB_BLK_INCOMP",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8496",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8496",
+          "canonical_meaning": "Right bundle branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_RBB_BLK_COMP",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8512",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8512",
+          "canonical_meaning": "Incomplete right bundle branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_RBB_BLK_INCOMP",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8528",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8528",
+          "canonical_meaning": "Left anterior fascicular block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_ANT_L_HEMI",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8544",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8544",
+          "canonical_meaning": "Left posterior fascicular block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_POS_L_HEMI",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8560",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8560",
+          "canonical_meaning": "bifascicular block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_BIFASC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8576",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8576",
+          "canonical_meaning": "trifascicular block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_TRIFASC",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8592",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8592",
+          "canonical_meaning": "bilateral bundle-branch block beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_BILAT",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8608",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8608",
+          "canonical_meaning": "intraventricular conduction disturbance",
+          "equivalent_reference_id": "MDC_ECG_BEAT_BLK_IVCD",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8624",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8624",
+          "canonical_meaning": "pre-excitation",
+          "equivalent_reference_id": "MDC_ECG_BEAT_PREX",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8640",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8640",
+          "canonical_meaning": "Wolf-Parkinson-White syndrome",
+          "equivalent_reference_id": "MDC_ECG_BEAT_WPW_UNK",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8656",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8656",
+          "canonical_meaning": "Wolf-Parkinson type A",
+          "equivalent_reference_id": "MDC_ECG_BEAT_WPW_A",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8672",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8672",
+          "canonical_meaning": "Wolf-Parkinson type B",
+          "equivalent_reference_id": "MDC_ECG_BEAT_WPW_B",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8688",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8688",
+          "canonical_meaning": "Lown-Ganong-Levine syndrome",
+          "equivalent_reference_id": "MDC_ECG_BEAT_LGL",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8704",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8704",
+          "canonical_meaning": "Paced beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_PACED",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8720",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8720",
+          "canonical_meaning": "Pacemaker Fusion beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_PACED_FUS",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8736",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8736",
+          "canonical_meaning": "Unclassifiable beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_UNKNOWN",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:8752",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:8752",
+          "canonical_meaning": "Pacemaker Learning beat",
+          "equivalent_reference_id": "MDC_ECG_BEAT_LEARN",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11200",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11200",
+          "canonical_meaning": "No Noise",
+          "equivalent_reference_id": "MDC_ECG_NOISE_CLEAN",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11216",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11216",
+          "canonical_meaning": "Moderate Noise",
+          "equivalent_reference_id": "MDC_ECG_NOISE_MODERATE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11232",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11232",
+          "canonical_meaning": "Severe Noise",
+          "equivalent_reference_id": "MDC_ECG_NOISE_SEVERE",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        },
+        {
+          "term_id": "MDC:10:11248",
+          "coding_scheme_designator": "MDC",
+          "code_value": "10:11248",
+          "canonical_meaning": "No signal",
+          "equivalent_reference_id": "MDC_ECG_NOISE_NOSIGNAL",
+          "source": "DICOM PS3.16 CID 3335 published base-term table"
+        }
+      ]
+    }
+  },
+  "sop_class_profiles": {
+    "1.2.840.10008.5.1.4.1.1.9.1.1": {
+      "name": "12-lead ECG Waveform Storage",
+      "concept_name_context": {
+        "mapping_resource": "DCMR",
+        "context_identifier": "3335",
+        "context_uid": "1.2.840.10008.6.1.62",
+        "source": "DICOM PS3.3 A.34.3.4.9"
+      }
+    },
+    "1.2.840.10008.5.1.4.1.1.9.1.2": {
+      "name": "General ECG Waveform Storage",
+      "concept_name_context": {
+        "mapping_resource": "DCMR",
+        "context_identifier": "3335",
+        "context_uid": "1.2.840.10008.6.1.62",
+        "source": "DICOM PS3.3 A.34.4.4.7"
+      }
+    },
+    "1.2.840.10008.5.1.4.1.1.9.1.3": {
+      "name": "Ambulatory ECG Waveform Storage",
+      "concept_name_context": null,
+      "applicability_note": "The reviewed Ambulatory ECG IOD A.34.5 does not state the CID 3335 Concept Name constraint. No constraint is inferred by analogy."
+    },
+    "1.2.840.10008.5.1.4.1.1.9.1.4": {
+      "name": "General 32-bit ECG Waveform Storage",
+      "concept_name_context": {
+        "mapping_resource": "DCMR",
+        "context_identifier": "3335",
+        "context_uid": "1.2.840.10008.6.1.62",
+        "source": "DICOM PS3.3 A.34.18.4.7"
+      }
+    }
+  },
+  "attribute_role_contexts": {
+    "concept_name_code_sequence": "SOP_CLASS_PROFILE",
+    "concept_code_sequence": null,
+    "modifier_code_sequence": null,
+    "measurement_units_code_sequence": {
+      "mapping_resource": "DCMR",
+      "context_identifier": "82",
+      "case_sensitive_scheme": "UCUM"
+    }
+  },
+  "policy": {
+    "code_meaning": "DISPLAY_ONLY_PRESERVE_SOURCE_DO_NOT_USE_AS_IDENTITY",
+    "coding_scheme_version": "PRESERVE_SEPARATELY_FROM_CONTEXT_GROUP_VERSION",
+    "unknown_member_of_extensible_context_group": "PRESERVE_AS_UNREGISTERED_REQUIRES_REVIEW_NOT_REJECT",
+    "private_extensions": "PRESERVE_DECLARATION_AND_PROVENANCE; NO_LOCAL_INTERPRETATION_WITHOUT_REGISTERED_CREATOR_PROFILE",
+    "vendor_specific_terms": "DO_NOT_INFER_FROM_MANUFACTURER_IDENTITY_OR_CONFORMANCE_STATEMENT_ALONE"
+  }
+}

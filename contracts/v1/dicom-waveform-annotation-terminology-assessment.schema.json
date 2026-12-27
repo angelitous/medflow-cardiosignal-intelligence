@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardiosignal.local/contracts/v1/dicom-waveform-annotation-terminology-assessment.schema.json",
+  "title": "CardioSignal DICOM Waveform Annotation Terminology Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry",
+    "role_results",
+    "cardinality",
+    "assessment_status",
+    "interpretation_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cardiosignal.dicom-waveform-annotation-terminology-assessment/1.0"
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_id",
+        "registry_version",
+        "context_group_snapshot"
+      ],
+      "properties": {
+        "registry_id": {
+          "type": "string"
+        },
+        "registry_version": {
+          "type": "string"
+        },
+        "context_group_snapshot": {
+          "type": "string"
+        }
+      }
+    },
+    "role_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept_name",
+        "concept_value",
+        "modifiers",
+        "measurement_units"
+      ],
+      "properties": {
+        "concept_name": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeResolution"
+          }
+        },
+        "concept_value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeResolution"
+          }
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeResolution"
+          }
+        },
+        "measurement_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeResolution"
+          }
+        }
+      }
+    },
+    "cardinality": {
+      "type": "object"
+    },
+    "assessment_status": {
+      "enum": [
+        "ASSESSED_WITH_LIMITATIONS",
+        "UNREGISTERED_OR_UNVERIFIED",
+        "REQUIRES_REVIEW"
+      ]
+    },
+    "interpretation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code_meaning",
+        "clinical_semantics",
+        "channel_status_transition",
+        "unknown_extensible_context_term"
+      ],
+      "properties": {
+        "code_meaning": {
+          "const": "PRESERVE_SOURCE_DISPLAY_ONLY"
+        },
+        "clinical_semantics": {
+          "const": "NOT_INTERPRETED"
+        },
+        "channel_status_transition": {
+          "const": "NOT_AUTHORIZED"
+        },
+        "unknown_extensible_context_term": {
+          "const": "PRESERVE_REQUIRES_EXTERNAL_CONTEXT_REVIEW"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "codeResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "role",
+        "source",
+        "code_identity",
+        "identity_validation",
+        "coding_scheme_version_state",
+        "concept_resolution",
+        "registered_concept",
+        "code_meaning_policy",
+        "expected_context",
+        "context_declaration",
+        "membership_assessment",
+        "resolution_status",
+        "automatic_semantic_interpretation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cardiosignal.dicom-code-entry-terminology-resolution/1.0"
+        },
+        "role": {
+          "enum": [
+            "concept_name",
+            "concept_value",
+            "modifier",
+            "measurement_units"
+          ]
+        },
+        "source": {
+          "type": "object"
+        },
+        "code_identity": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "identity_validation": {
+          "type": "string"
+        },
+        "coding_scheme_version_state": {
+          "type": "string"
+        },
+        "concept_resolution": {
+          "enum": [
+            "INVALID_CODE_IDENTITY",
+            "CODE_VALUE_FORM_NOT_SEEDED",
+            "UNKNOWN_CODING_SCHEME",
+            "REGISTERED_EXACT_CODE",
+            "UNREGISTERED_CODE_IN_KNOWN_SCHEME"
+          ]
+        },
+        "registered_concept": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "code_meaning_policy": {
+          "const": "SOURCE_TEXT_PRESERVED_DISPLAY_ONLY_NOT_IDENTITY"
+        },
+        "expected_context": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "context_declaration": {
+          "type": "object"
+        },
+        "membership_assessment": {
+          "type": "string"
+        },
+        "resolution_status": {
+          "enum": [
+            "REQUIRES_REVIEW",
+            "RESOLVED_WITH_DECLARED_LIMITATIONS",
+            "UNREGISTERED_OR_UNVERIFIED"
+          ]
+        },
+        "automatic_semantic_interpretation": {
+          "const": false
+        }
+      }
+    }
+  }
+}

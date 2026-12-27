@@ -111,3 +111,25 @@ Normative sources:
 - [DICOM PS3.3 2026e C.10.10 — Waveform Annotation Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.10.10.html)
 - [DICOM PS3.3 C.39.8 — Temporal Range Macro](https://dicom.nema.org/Medical/dicom/2026a/output/chtml/part03/sect_C.39.8.html)
 - [DICOM PS3.3 C.39.8.2 — Referenced Sample Position](https://dicom.nema.org/medical/dicom/2026c/output/chtml/part03/sect_C.39.8.2.html)
+
+
+## 9. Governed annotation terminology registry — Phase 5E.3
+
+The parser preserves the DICOM Code Sequence Macro independently of terminology resolution. The coded identity is the value-form plus Coding Scheme Designator and Code Value/Long Code Value/URN Code Value. Code Meaning remains source display text; it is not used to identify a concept. Coding Scheme Version (0008,0103) is retained separately from Context Group Version (0008,0106).
+
+The versioned registry `terminology/dicom-waveform-annotation-registry.v1.json` captures the published CID 3335 ECG Annotation base terms (version 20261117, UID 1.2.840.10008.6.1.62) and the context constraints that are explicitly present in the supported ECG IODs:
+- 12-lead ECG, General ECG and General 32-bit ECG apply CID 3335 to Concept Name Code Sequence.
+- The reviewed Ambulatory ECG IOD does not state that CID 3335 constraint; the registry does not infer it by analogy.
+- Measurement Units Code Sequence uses CID 82 and case-sensitive UCUM codes. UCUM membership is delegated, not claimed as locally validated.
+- Concept Code Sequence and Modifier Code Sequence do not inherit the Concept Name Code Sequence context by assumption.
+
+The CID 3335 snapshot contains published base terms only. The DICOM table states that pre-coordinated terms and discriminator values are part of the extensible group and that the complete current list requires ISO/IEEE 11073-10102. An unlisted code is therefore preserved as `NOT_IN_BASE_SNAPSHOT_EXTENSIBLE_CONTEXT`, not rejected as invalid. Private extension declarations are retained, but remain unverified unless a governed creator-specific profile exists.
+
+The resolver validates code identity, context declaration, extension provenance and role-specific applicability as separate dimensions. It does not use Code Meaning as identity, conflate Coding Scheme Version with Context Group Version, infer vendor vocabulary from manufacturer identity, assign clinical meaning, or change Channel Status.
+
+Normative sources:
+- [DICOM PS3.3 2026a C.10.10 — Waveform Annotation Module](https://dicom.nema.org/medical/dicom/2026a/output/chtml/part03/sect_C.10.10.html)
+- [DICOM PS3.3 2026a 8.8 — Code Sequence Macro](https://dicom.nema.org/medical/dicom/2026a/output/chtml/part03/sect_8.8.html)
+- [DICOM PS3.16 CID 3335 — ECG Annotation](https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_3335.html)
+- [DICOM PS3.16 CID 82 — Measurement Unit](https://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_cid_82.html)
+- [DICOM PS3.16 7.2.3 — Extension of Context Groups](https://dicom.nema.org/Medical/dicom/current/output/chtml/part16/sect_7.2.3.html)

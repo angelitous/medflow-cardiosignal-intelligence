@@ -65,3 +65,8 @@ A profile-derived **synthetic** DICOM fixture exercises the existing Part 10 par
 ## Phase 5E.1 — DICOM Channel Status disposition
 
 The Part 10 adapter adds a versioned channel-level assessment for DICOM Channel Status (003A,0205) without changing Phase 3 decoder outputs. Missing Type 3 status is NOT_ASSESSED, never assumed OK; UNCALIBRATED and UNZEROED remain explicit metrology limitations; TEST DATA, DISCONNECTED, QUESTIONABLE and INVALID receive separate conservative dispositions. Multi-valued and unknown terms are preserved. Annotation-based time intervals are not resolved yet. See [Channel Status disposition protocol](docs/validation/dicom-channel-status-disposition.md).
+
+
+## Phase 5E.3 — Governed DICOM annotation terminology
+
+A separate, versioned terminology registry and resolver preserve Code Sequence Macro identity, context-group provenance, extensions and role-specific SOP Class constraints. The CID 3335 snapshot records published base terms only; unknown members of its extensible set are retained for review rather than rejected. CID 82 measurement units are delegated to case-sensitive UCUM without claiming an embedded complete UCUM catalogue. Code Meaning is display-only, and no terminology resolution changes clinical interpretation or channel status. See [terminology governance protocol](docs/validation/dicom-channel-status-disposition.md#9-governed-annotation-terminology-registry--phase-5e3).

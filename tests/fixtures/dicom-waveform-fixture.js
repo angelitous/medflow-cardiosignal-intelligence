@@ -51,13 +51,37 @@ function sortDataSetElements(elements) {
   return [...elements].sort((left, right) => elementTagNumber(left) - elementTagNumber(right));
 }
 
+function codeSequenceItem(explicitVr, code = {}) {
+  const values = [
+    ...(code.codeValue === undefined ? [] : [element("00080100", "SH", text(code.codeValue), explicitVr)]),
+    ...(code.codingSchemeDesignator === undefined ? [] : [element("00080102", "SH", text(code.codingSchemeDesignator), explicitVr)]),
+    ...(code.codingSchemeVersion === undefined ? [] : [element("00080103", "SH", text(code.codingSchemeVersion), explicitVr)]),
+    ...(code.codeMeaning === undefined ? [] : [element("00080104", "LO", text(code.codeMeaning), explicitVr)]),
+    ...(code.mappingResource === undefined ? [] : [element("00080105", "CS", text(code.mappingResource), explicitVr)]),
+    ...(code.contextGroupVersion === undefined ? [] : [element("00080106", "DT", text(code.contextGroupVersion), explicitVr)]),
+    ...(code.contextGroupLocalVersion === undefined ? [] : [element("00080107", "DT", text(code.contextGroupLocalVersion), explicitVr)]),
+    ...(code.contextGroupExtensionFlag === undefined ? [] : [element("0008010B", "CS", text(code.contextGroupExtensionFlag), explicitVr)]),
+    ...(code.contextGroupExtensionCreatorUID === undefined ? [] : [element("0008010D", "UI", text(code.contextGroupExtensionCreatorUID), explicitVr)]),
+    ...(code.contextIdentifier === undefined ? [] : [element("0008010F", "CS", text(code.contextIdentifier), explicitVr)]),
+    ...(code.contextUID === undefined ? [] : [element("00080117", "UI", text(code.contextUID), explicitVr)]),
+    ...(code.mappingResourceUID === undefined ? [] : [element("00080118", "UI", text(code.mappingResourceUID), explicitVr)]),
+    ...(code.longCodeValue === undefined ? [] : [element("00080119", "UC", text(code.longCodeValue), explicitVr)]),
+    ...(code.urnCodeValue === undefined ? [] : [element("00080120", "UR", text(code.urnCodeValue), explicitVr)]),
+    ...(code.mappingResourceName === undefined ? [] : [element("00080122", "LO", text(code.mappingResourceName), explicitVr)]),
+    ...(Array.isArray(code.equivalentCodes) && code.equivalentCodes.length
+      ? [sequence("00080121", code.equivalentCodes.map((item) => codeSequenceItem(explicitVr, item)), explicitVr)]
+      : [])
+  ];
+  return Buffer.concat(sortDataSetElements(values));
+}
+
 function codeItem(explicitVr, codeValue, codingSchemeDesignator, codeMeaning, codingSchemeVersion = undefined) {
-  return Buffer.concat([
-    element("00080100", "SH", text(codeValue), explicitVr),
-    element("00080102", "SH", text(codingSchemeDesignator), explicitVr),
-    ...(codingSchemeVersion === undefined ? [] : [element("00080103", "SH", text(codingSchemeVersion), explicitVr)]),
-    element("00080104", "LO", text(codeMeaning), explicitVr),
-  ]);
+  return codeSequenceItem(explicitVr, {
+    codeValue,
+    codingSchemeDesignator,
+    codeMeaning,
+    ...(codingSchemeVersion === undefined ? {} : { codingSchemeVersion })
+  });
 }
 
 function twelveLeadAcquisitionContext(explicitVr) {
@@ -211,13 +235,17 @@ function waveformAnnotation(explicitVr, annotation) {
   if (flatPairs.some((value) => !Number.isInteger(value) || value < 0 || value > 0xffff)) throw new RangeError("Referenced Waveform Channels fixture values must be unsigned 16-bit integers");
   const channelBytes = Buffer.concat(flatPairs.map((value) => u16(value)));
   const values = [
-    ...(annotation.conceptNameCode ? [sequence("0040A043", [codeItem(explicitVr, annotation.conceptNameCode.codeValue, annotation.conceptNameCode.codingSchemeDesignator, annotation.conceptNameCode.codeMeaning, annotation.conceptNameCode.codingSchemeVersion)], explicitVr)] : []),
+    ...(annotation.conceptNameCode ? [sequence("0040A043", [codeSequenceItem(explicitVr, annotation.conceptNameCode)], explicitVr)] : []),
     element("0040A0B0", "US", channelBytes, explicitVr),
     ...(annotation.temporalRangeType ? [element("0040A130", "CS", text(annotation.temporalRangeType), explicitVr)] : []),
     ...(annotation.samplePositions ? [element("0040A132", "UL", Buffer.concat(annotation.samplePositions.map((value) => u32(value))), explicitVr)] : []),
     ...(annotation.timeOffsetsSeconds ? [element("0040A138", "DS", text(annotation.timeOffsetsSeconds.map(String).join(String.fromCharCode(92))), explicitVr)] : []),
     ...(annotation.referencedDateTimes ? [element("0040A13A", "DT", text(annotation.referencedDateTimes.join(String.fromCharCode(92))), explicitVr)] : []),
-    ...(annotation.conceptCode ? [sequence("0040A168", [codeItem(explicitVr, annotation.conceptCode.codeValue, annotation.conceptCode.codingSchemeDesignator, annotation.conceptCode.codeMeaning, annotation.conceptCode.codingSchemeVersion)], explicitVr)] : []),
+    ...(annotation.conceptCode ? [sequence("0040A168", [codeSequenceItem(explicitVr, annotation.conceptCode)], explicitVr)] : []),
+    ...(Array.isArray(annotation.modifierCodes) && annotation.modifierCodes.length
+      ? [sequence("0040A195", annotation.modifierCodes.map((item) => codeSequenceItem(explicitVr, item)), explicitVr)]
+      : []),
+    ...(annotation.measurementUnitCode ? [sequence("004008EA", [codeSequenceItem(explicitVr, annotation.measurementUnitCode)], explicitVr)] : []),
     ...(annotation.annotationGroupNumber !== undefined ? [element("0040A180", "US", u16(annotation.annotationGroupNumber), explicitVr)] : []),
     ...(annotation.text !== undefined ? [element("00700006", "UT", text(annotation.text), explicitVr)] : []),
   ];

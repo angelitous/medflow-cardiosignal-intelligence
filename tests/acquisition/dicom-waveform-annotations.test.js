@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { parseDicomPart10 } from "../../src/acquisition/dicom-part10/parser.js";
 import { decodeDicomPart10Waveforms } from "../../src/acquisition/dicom-part10/adapter.js";
 import { resolveDicomWaveformAnnotations } from "../../src/metrology/dicom-waveform-annotations.js";
+import { resolveDicomCodeEntry, DEFAULT_DICOM_WAVEFORM_ANNOTATION_REGISTRY } from "../../src/terminology/dicom-annotation-terminology.js";
 import { buildDicomWaveformFixture } from "../fixtures/dicom-waveform-fixture.js";
 
 const annotation = (overrides = {}) => ({
@@ -130,4 +131,227 @@ test("Implicit VR Little Endian recognizes the Waveform Annotation Sequence", ()
   }));
   assert.equal(result.waveformAnnotations.length, 1);
   assert.equal(result.waveformGroups[0].decoded.channels[0].temporal_annotations.length, 1);
+});
+
+
+const cid3335Context = {
+  mappingResource: "DCMR",
+  contextIdentifier: "3335",
+  contextUID: "1.2.840.10008.6.1.62",
+  contextGroupVersion: "20261117",
+  contextGroupExtensionFlag: "N"
+};
+
+test("CID 3335 resolves exact MDC code identity and keeps Code Meaning display-only", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576",
+    codingSchemeDesignator: "MDC",
+    codeMeaning: "vendor-specific paraphrase",
+    ...cid3335Context
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.concept_resolution, "REGISTERED_EXACT_CODE");
+  assert.equal(a.registered_concept.canonical_meaning, "R wave");
+  assert.equal(a.source.code_meaning, "vendor-specific paraphrase");
+  assert.equal(a.code_meaning_policy, "SOURCE_TEXT_PRESERVED_DISPLAY_ONLY_NOT_IDENTITY");
+  assert.equal(a.membership_assessment, "BASE_SNAPSHOT_MEMBER");
+  assert.equal(a.context_declaration.state, "EXPLICIT_CONTEXT_DECLARATION_MATCH");
+});
+
+test("unlisted MDC code in extensible CID 3335 is preserved, not rejected as invalid", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:999999",
+    codingSchemeDesignator: "MDC",
+    codeMeaning: "unlisted manufacturer concept",
+    ...cid3335Context,
+    contextGroupExtensionFlag: "Y",
+    contextGroupLocalVersion: "20261227",
+    contextGroupExtensionCreatorUID: "1.2.826.0.1.3680043.10.999.1"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.concept_resolution, "UNREGISTERED_CODE_IN_KNOWN_SCHEME");
+  assert.equal(a.membership_assessment, "NOT_IN_BASE_SNAPSHOT_EXTENSIBLE_CONTEXT");
+  assert.equal(a.context_declaration.extension.state, "PRIVATE_EXTENSION_DECLARED_UNVERIFIED");
+  assert.equal(a.resolution_status, "UNREGISTERED_OR_UNVERIFIED");
+});
+
+test("a declared private extension without creator and local version remains incomplete", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:999998",
+    codingSchemeDesignator: "MDC",
+    contextIdentifier: "3335",
+    mappingResource: "DCMR",
+    contextGroupVersion: "20261117",
+    contextGroupExtensionFlag: "Y"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.context_declaration.state, "CONTEXT_EXTENSION_PROVENANCE_INVALID");
+  assert.equal(a.context_declaration.extension.state, "EXTENSION_PROVENANCE_INCOMPLETE");
+  assert.equal(a.resolution_status, "REQUIRES_REVIEW");
+});
+
+test("Context Group Version and Coding Scheme Version remain distinct", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576",
+    codingSchemeDesignator: "MDC",
+    codingSchemeVersion: "vendor-scheme-rev-4",
+    contextIdentifier: "3335",
+    mappingResource: "DCMR",
+    contextGroupVersion: "20261117",
+    contextUID: "1.2.840.10008.6.1.62",
+    contextGroupExtensionFlag: "N"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.coding_scheme_version_state, "PRESERVED_NOT_USED_AS_CONTEXT_GROUP_VERSION");
+  assert.equal(a.context_declaration.observed_context_group_version, "20261117");
+  assert.equal(a.concept_resolution, "REGISTERED_EXACT_CODE");
+});
+
+test("explicit mismatch of Context Group Version is separate from code identity", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576", codingSchemeDesignator: "MDC", ...cid3335Context,
+    contextGroupVersion: "20250101"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.concept_resolution, "REGISTERED_EXACT_CODE");
+  assert.equal(a.context_declaration.state, "CONTEXT_GROUP_VERSION_MISMATCH");
+  assert.equal(a.resolution_status, "REQUIRES_REVIEW");
+});
+
+test("an unpinned context declaration is retained as incomplete provenance", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576", codingSchemeDesignator: "MDC", contextIdentifier: "3335"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.context_declaration.state, "CONTEXT_DECLARATION_INCOMPLETE");
+  assert.equal(a.registered_concept.term_id, "MDC:10:576");
+});
+
+test("CID 82 delegates exact case-sensitive UCUM membership instead of claiming local completeness", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "uV",
+    codingSchemeDesignator: "UCUM",
+    codeMeaning: "microvolt"
+  }, { role: "measurement_units", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.expected_context.context_identifier, "82");
+  assert.equal(a.membership_assessment, "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED");
+  assert.equal(a.resolution_status, "RESOLVED_WITH_DECLARED_LIMITATIONS");
+});
+
+test("an unlisted code in CID 82 with non-UCUM scheme requires review", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "uv", codingSchemeDesignator: "MDC"
+  }, { role: "measurement_units" });
+  assert.equal(a.membership_assessment, "CONTEXT_REQUIRES_UCUM_CASE_SENSITIVE_CODE");
+});
+
+test("Ambulatory ECG does not inherit the CID 3335 constraint by analogy", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576", codingSchemeDesignator: "MDC"
+  }, { role: "concept_name", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.3" });
+  assert.equal(a.expected_context, null);
+  assert.equal(a.context_declaration.state, "NO_EXPLICIT_OR_IOD_BASELINE_CONTEXT");
+  assert.equal(a.membership_assessment, "NO_LOCAL_CONTEXT_MEMBERSHIP_RULE");
+});
+
+test("Concept Code and Modifier roles do not inherit the Concept Name CID 3335 constraint", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576", codingSchemeDesignator: "MDC"
+  }, { role: "concept_value", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  const b = resolveDicomCodeEntry({
+    codeValue: "10:576", codingSchemeDesignator: "MDC"
+  }, { role: "modifier", sopClassUID: "1.2.840.10008.5.1.4.1.1.9.1.1" });
+  assert.equal(a.expected_context, null);
+  assert.equal(b.expected_context, null);
+});
+
+test("Long Code Value and URN Code Value are preserved without false CID 3335 membership", () => {
+  const long = resolveDicomCodeEntry({
+    longCodeValue: "urn:oid:1.2.3.4.5.6.7.8.9",
+    codingSchemeDesignator: "99VENDOR"
+  }, { role: "concept_name" });
+  const urn = resolveDicomCodeEntry({
+    urnCodeValue: "urn:oid:1.2.3.4.5.6.7.8.9"
+  }, { role: "concept_name" });
+  assert.equal(long.code_identity.value_form, "longCodeValue");
+  assert.equal(urn.code_identity.value_form, "urnCodeValue");
+  assert.equal(long.concept_resolution, "CODE_VALUE_FORM_NOT_SEEDED");
+  assert.equal(urn.concept_resolution, "CODE_VALUE_FORM_NOT_SEEDED");
+});
+
+test("invalid multiple code-value forms are not coerced", () => {
+  const a = resolveDicomCodeEntry({
+    codeValue: "10:576", longCodeValue: "10:576", codingSchemeDesignator: "MDC"
+  }, { role: "concept_name" });
+  assert.equal(a.identity_validation, "EXACTLY_ONE_CODE_VALUE_FORM_REQUIRED");
+  assert.equal(a.resolution_status, "REQUIRES_REVIEW");
+});
+
+test("adapter returns role-specific terminology evidence and does not change samples", () => {
+  const result = decodeDicomPart10Waveforms(buildDicomWaveformFixture({
+    channelCount: 1,
+    sampleCount: 4,
+    waveformAnnotations: [{
+      channels: [[1, 1]],
+      temporalRangeType: "SEGMENT",
+      samplePositions: [1, 2],
+      conceptNameCode: {
+        codeValue: "10:576",
+        codingSchemeDesignator: "MDC",
+        codeMeaning: "R Wave",
+        mappingResource: "DCMR",
+        contextIdentifier: "3335",
+        contextUID: "1.2.840.10008.6.1.62",
+        contextGroupVersion: "20261117",
+        contextGroupExtensionFlag: "N"
+      },
+      conceptCode: {
+        codeValue: "X1",
+        codingSchemeDesignator: "99VENDOR",
+        codeMeaning: "sample value"
+      },
+      modifierCodes: [{
+        codeValue: "M1",
+        codingSchemeDesignator: "99VENDOR",
+        codeMeaning: "sample modifier"
+      }],
+      measurementUnitCode: {
+        codeValue: "uV",
+        codingSchemeDesignator: "UCUM",
+        codeMeaning: "microvolt"
+      }
+    }]
+  }));
+  const annotation = result.waveformAnnotations[0];
+  assert.equal(annotation.terminology_assessment.role_results.concept_name[0].concept_resolution, "REGISTERED_EXACT_CODE");
+  assert.equal(annotation.terminology_assessment.role_results.concept_value[0].expected_context, null);
+  assert.equal(annotation.terminology_assessment.role_results.modifiers[0].expected_context, null);
+  assert.equal(annotation.terminology_assessment.role_results.measurement_units[0].membership_assessment, "UCUM_CASE_SENSITIVE_MEMBERSHIP_NOT_LOCALLY_VALIDATED");
+  assert.equal(result.waveformGroups[0].decoded.channels[0].temporal_annotations[0].effective_channel_disposition, "UNCHANGED");
+});
+
+test("parser preserves enhanced Code Sequence Macro context and equivalence fields", () => {
+  const result = parseDicomPart10(buildDicomWaveformFixture({
+    channelCount: 1,
+    sampleCount: 4,
+    waveformAnnotations: [{
+      channels: [[1, 1]],
+      temporalRangeType: "POINT",
+      samplePositions: [2],
+      conceptNameCode: {
+        codeValue: "10:576",
+        codingSchemeDesignator: "MDC",
+        codeMeaning: "R wave",
+        mappingResource: "DCMR",
+        contextIdentifier: "3335",
+        contextUID: "1.2.840.10008.6.1.62",
+        contextGroupVersion: "20261117",
+        contextGroupExtensionFlag: "N",
+        equivalentCodes: [{
+          codeValue: "R",
+          codingSchemeDesignator: "99LOCAL",
+          codeMeaning: "local synonym"
+        }]
+      }
+    }]
+  }));
+  const code = result.waveformAnnotations[0].conceptNameCodeSequence[0];
+  assert.equal(code.contextIdentifier, "3335");
+  assert.equal(code.contextGroupVersion, "20261117");
+  assert.equal(code.contextUID, "1.2.840.10008.6.1.62");
+  assert.equal(code.equivalentCodeSequence[0].codeValue, "R");
 });

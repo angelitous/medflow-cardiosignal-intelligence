@@ -3,6 +3,8 @@ const PROPOSED_DISPOSITION = new Map([
   ["QUESTIONABLE", "REQUIRES_REVIEW"], ["INVALID", "REJECT_CHANNEL"],
   ["UNCALIBRATED", "REQUIRES_REVIEW"], ["UNZEROED", "REQUIRES_REVIEW"],
 ]);
+import { resolveDicomAnnotationTerminology } from "../terminology/dicom-annotation-terminology.js";
+
 function asArray(value) { return value === undefined || value === null ? [] : Array.isArray(value) ? value : [value]; }
 
 function resolveChannelReferences(annotation, waveformGroups) {
@@ -108,7 +110,7 @@ function statusCandidate(text) {
 }
 
 /** Resolve annotation references and preserve DICOM coordinates without applying status changes. */
-export function resolveDicomWaveformAnnotations(annotations, waveformGroups) {
+export function resolveDicomWaveformAnnotations(annotations, waveformGroups, options = {}) {
   if (!Array.isArray(annotations)) throw new TypeError("annotations must be an array");
   if (!Array.isArray(waveformGroups)) throw new TypeError("waveformGroups must be an array");
   const byChannel = waveformGroups.map((group) => {
@@ -124,6 +126,7 @@ export function resolveDicomWaveformAnnotations(annotations, waveformGroups) {
       : { coordinateSystem: null, temporalRangeType: annotation.temporalRangeType ?? null, points: [], segments: [], reason: references.reason };
     const resolved = references.status === "RESOLVED" && temporal.reason === null;
     const candidate = statusCandidate(annotation.unformattedTextValue);
+    const terminologyAssessment = resolveDicomAnnotationTerminology(annotation, { sopClassUID: options.sopClassUID ?? null, registry: options.registry });
     const assessment = Object.freeze({
       schema_version: "cardiosignal.dicom-waveform-annotation-assessment/1.0",
       annotation_index: Number.isSafeInteger(annotation.annotationIndex) ? annotation.annotationIndex : index,
@@ -143,6 +146,7 @@ export function resolveDicomWaveformAnnotations(annotations, waveformGroups) {
         segments: Object.freeze(temporal.segments),
       }),
       channel_status_candidate: candidate,
+      terminology_assessment: terminologyAssessment,
       disposition: candidate ? "STATUS_CANDIDATE_REQUIRES_MANUAL_REVIEW" : resolved ? "ANNOTATION_EVIDENCE_ONLY" : "UNRESOLVED_REQUIRES_REVIEW",
       effective_channel_disposition: "UNCHANGED",
     });
