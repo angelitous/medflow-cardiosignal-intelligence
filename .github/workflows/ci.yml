@@ -16,7 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install independent DICOM oracle
+        run: python -m pip install --disable-pip-version-check --requirement requirements/phase5-validation.txt
       - name: Syntax checks
         run: npm run check
       - name: Contract and signal tests
         run: npm test
+      - name: Synthetic DICOM cross-parser concordance
+        run: npm run test:dicom:cross-parser
