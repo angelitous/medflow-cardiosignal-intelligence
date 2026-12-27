@@ -265,7 +265,14 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         # Never forward parser exception text; it may contain a path or PHI value.
-        # The exception class is safe diagnostic metadata and is enough to locate code defects.
+        # Exception class and source function/line are safe engineering diagnostics.
+        import traceback
+        frames = traceback.extract_tb(exc.__traceback__)
+        location = f"{frames[-1].name}:{frames[-1].lineno}" if frames else "unknown"
         error_code = "INDEPENDENT_PARSER_" + type(exc).__name__.upper()
-        print(json.dumps({"status": "PREFLIGHT_FAILED", "error_code": error_code}))
+        print(json.dumps({
+            "status": "PREFLIGHT_FAILED",
+            "error_code": error_code,
+            "error_location": location,
+        }))
         raise SystemExit(0)
