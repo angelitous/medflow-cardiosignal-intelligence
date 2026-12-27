@@ -31,12 +31,11 @@ function requireFinite(value, name) {
 }
 
 function normalizeBytes(value) {
-  if (value instanceof Uint8Array) return value;
   if (value instanceof ArrayBuffer) return new Uint8Array(value);
-  if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
+  if (ArrayBuffer.isView(value) && !(value instanceof DataView) && value.BYTES_PER_ELEMENT === 1) {
     return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
   }
-  throw new TypeError("waveformData must be an ArrayBuffer or byte-oriented typed array");
+  throw new TypeError("waveformData must be an ArrayBuffer or a one-byte typed-array view");
 }
 
 function decodeInteger(view, byteOffset, interpretation, littleEndian) {
@@ -130,30 +129,71 @@ function channelPhysicalCalibration(definition, rawSamples, paddingMask) {
 function getChannelStartOffsetSeconds(definition, samplingFrequencyHz) {
   const timeSkew = definition.channelTimeSkew;
   const sampleSkew = definition.channelSampleSkew;
-  if (timeSkew !== undefined && timeSkew !== null) {
-    requireFinite(timeSkew, "channelDefinition.channelTimeSkew");
-    return Object.freeze({ seconds: timeSkew, source: "ChannelTimeSkew" });
+  const hasTimeSkew = timeSkew !== undefined && timeSkew !== null;
+  const hasSampleSkew = sampleSkew !== undefined && sampleSkew !== null;
+
+  if (hasTimeSkew) requireFinite(timeSkew, "channelDefinition.channelTimeSkew");
+  if (hasSampleSkew) requireFinite(sampleSkew, "channelDefinition.channelSampleSkew");
+
+  // Both DICOM attributes are retained independently. Do not silently choose
+  // one as authoritative or align channels when both are supplied.
+  if (hasTimeSkew && hasSampleSkew) {
+    return Object.freeze({
+      seconds: null,
+      source: "both_specified_unresolved",
+      channel_time_skew_seconds: timeSkew,
+      channel_sample_skew: sampleSkew,
+      channel_sample_skew_seconds: sampleSkew / samplingFrequencyHz,
+      consistency_status: "not_reconciled",
+    });
   }
-  if (sampleSkew !== undefined && sampleSkew !== null) {
-    requireFinite(sampleSkew, "channelDefinition.channelSampleSkew");
-    return Object.freeze({ seconds: sampleSkew / samplingFrequencyHz, source: "ChannelSampleSkew" });
+  if (hasTimeSkew) {
+    return Object.freeze({
+      seconds: timeSkew,
+      source: "ChannelTimeSkew",
+      channel_time_skew_seconds: timeSkew,
+      channel_sample_skew: null,
+      channel_sample_skew_seconds: null,
+      consistency_status: "single_attribute_available",
+    });
   }
-  return Object.freeze({ seconds: null, source: "not_specified" });
+  if (hasSampleSkew) {
+    return Object.freeze({
+      seconds: sampleSkew / samplingFrequencyHz,
+      source: "ChannelSampleSkew",
+      channel_time_skew_seconds: null,
+      channel_sample_skew: sampleSkew,
+      channel_sample_skew_seconds: sampleSkew / samplingFrequencyHz,
+      consistency_status: "single_attribute_available",
+    });
+  }
+  return Object.freeze({
+    seconds: null,
+    source: "not_specified",
+    channel_time_skew_seconds: null,
+    channel_sample_skew: null,
+    channel_sample_skew_seconds: null,
+    consistency_status: "not_specified",
+  });
+}
+
+function cloneMetadataValue(value, seen = new WeakMap()) {
+  if (value === null || typeof value !== "object") return value;
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value;
+  if (seen.has(value)) return seen.get(value);
+
+  const output = Array.isArray(value) ? [] : {};
+  seen.set(value, output);
+  for (const [key, nestedValue] of Object.entries(value)) {
+    output[key] = cloneMetadataValue(nestedValue, seen);
+  }
+  return Object.freeze(output);
 }
 
 function cloneOptionalMetadata(definition) {
-  const output = {};
-  const keys = [
-    "channelNumber", "channelLabel", "channelStatus", "channelSource",
-    "channelSourceModifiers", "filterLowFrequency", "filterHighFrequency",
-    "notchFilterFrequency", "notchFilterBandwidth", "waveformAmplifierType",
-    "channelMinimumValue", "channelMaximumValue", "channelOffset",
-    "channelTimeSkew", "channelSampleSkew",
-  ];
-  for (const key of keys) {
-    if (definition[key] !== undefined) output[key] = definition[key];
-  }
-  return output;
+  // Preserve every enumerable attribute supplied by the DICOM parser, including
+  // nested derivation, source-waveform, filter and impedance sequences.
+  return cloneMetadataValue(definition);
 }
 
 /**
@@ -201,6 +241,14 @@ export function decodeDicomWaveformMultiplex({
   if (interpretation.bits !== waveformBitsAllocated) {
     throw new RangeError(`Waveform Sample Interpretation ${waveformSampleInterpretation} requires ${interpretation.bits} allocated bits`);
   }
+  const hasWaveformPaddingValue = waveformPaddingValue !== undefined && waveformPaddingValue !== null;
+  if (hasWaveformPaddingValue) {
+    if (!Number.isSafeInteger(waveformPaddingValue)) {
+      throw new TypeError("waveformPaddingValue must be a safe integer when supplied");
+    }
+    validateStoredRange(waveformPaddingValue, waveformBitsStored, interpretation.signed, "WaveformPaddingValue");
+  }
+
   const totalSamples = numberOfWaveformChannels * numberOfWaveformSamples;
   if (!Number.isSafeInteger(totalSamples)) throw new RangeError("Total waveform sample count exceeds safe integer range");
   const bytesPerSample = waveformBitsAllocated / 8;
@@ -234,7 +282,7 @@ export function decodeDicomWaveformMultiplex({
       throw new TypeError(`channelDefinitions[${channelIndex}] must be an object`);
     }
     const rawSamples = Object.freeze(rawChannels[channelIndex]);
-    const paddingMask = waveformPaddingValue === undefined
+    const paddingMask = !hasWaveformPaddingValue
       ? null
       : Object.freeze(rawSamples.map((value) => value === waveformPaddingValue));
     const physicalCalibration = channelPhysicalCalibration(definition, rawSamples, paddingMask);
@@ -247,6 +295,9 @@ export function decodeDicomWaveformMultiplex({
       sampling_frequency_hz: samplingFrequencyHz,
       channel_start_offset_seconds: startOffset.seconds,
       channel_start_offset_source: startOffset.source,
+      channel_time_skew_seconds: startOffset.channel_time_skew_seconds,
+      channel_sample_skew_seconds: startOffset.channel_sample_skew_seconds,
+      channel_skew_consistency_status: startOffset.consistency_status,
       declared_channel_time_skew_seconds: definition.channelTimeSkew ?? null,
       declared_channel_sample_skew: definition.channelSampleSkew ?? null,
       channel_offset_seconds: definition.channelOffset ?? null,
@@ -258,7 +309,7 @@ export function decodeDicomWaveformMultiplex({
   });
 
   return Object.freeze({
-    decoder: "cardiosignal-dicom-waveform-value/0.1.0",
+    decoder: "cardiosignal-dicom-waveform-value/0.1.1",
     scope: "waveform_data_value_only_not_dicom_part10_file_parser",
     waveform_originality: waveformOriginality,
     number_of_channels: numberOfWaveformChannels,

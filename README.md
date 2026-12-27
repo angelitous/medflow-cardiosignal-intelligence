@@ -42,3 +42,7 @@ These are software reference calculations only. They do not calibrate physical E
 This increment decodes one already-parsed DICOM Waveform Sequence multiplex group's Waveform Data value. It supports linear SB/UB/SS/US/SL/UL/SV/UV representations, explicit transfer-syntax endianness, channel de-interleaving, stored-bit range checks, raw-value SHA-256, per-channel calibration metadata, UCUM voltage conversion, padding masks, and channel skew/status/filter provenance.
 
 It is not a DICOM Part 10 parser or IOD conformance validator. MB/AB companding, compressed transfer syntax handling, physical device verification, automatic channel alignment, and clinical interpretation are not implemented. See [DICOM Waveform decoder protocol](docs/validation/dicom-waveform-decoder-protocol.md).
+
+## v0.3.1 — DICOM Waveform decoder hardening
+
+This patch narrows waveform input to byte-oriented buffers/views, preserves the complete enumerable parsed Channel Definition metadata tree, avoids silently preferring one skew attribute when both are present, validates Waveform Padding Value range/null semantics, and expands 32-/64-bit boundary and metadata-preservation tests. These remain software verification tests with synthetic fixtures; they do not establish IOD conformance, real-device compatibility, metrological calibration, or clinical validity.

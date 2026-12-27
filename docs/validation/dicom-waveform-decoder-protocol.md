@@ -1,4 +1,4 @@
-# DICOM Waveform Data value decoder — protocol v0.1
+# DICOM Waveform Data value decoder — protocol v0.2 — protocol v0.1
 
 ## Scope boundary
 
@@ -14,10 +14,12 @@ The DICOM Waveform Module defines one or more multiplex groups; channels within 
 - SS, US: 16-bit signed/unsigned linear.
 - SL, UL: 32-bit signed/unsigned linear.
 - SV, UV: 64-bit signed/unsigned linear, only where decoded values are exactly representable as JavaScript safe integers.
-- Explicit little-endian or big-endian interpretation.
+- Explicit byte order supplied by the Part 10 parser and Transfer Syntax UID. Little Endian is required for non-retired Transfer Syntaxes; the Big Endian path is retained only for explicitly identified historical/retired inputs and is not a claim of current Transfer Syntax support.
 - One trailing zero value-padding byte only when the expected 8-bit payload byte count is odd.
 
 MB (mu-law) and AB (A-law) are intentionally rejected pending a separately tested G.711 decoder. Unknown and non-linear encodings are never interpreted as linear samples.
+
+The input must be an ArrayBuffer or a one-byte typed-array view. Multi-byte numeric typed arrays are rejected: their in-memory byte order is not an acceptable substitute for the source DICOM Value Field bytes. The caller remains responsible for extracting the correct Value Field bytes and validating the element VR and Transfer Syntax.
 
 ## Channel physical conversion
 
@@ -25,13 +27,17 @@ Raw encoded samples are always retained. Physical mV values are produced only wh
 
 `physical_mV = (encoded_sample * ChannelSensitivity * ChannelSensitivityCorrectionFactor + ChannelBaseline) * UCUM_scale_to_mV`
 
-Unknown, non-UCUM or incomplete units preserve raw samples and produce an explicit non-conversion status. Channel time/sample skew and channel offset are preserved as metadata. This decoder does not resample, align, interpolate or filter channels.
+Unknown, non-UCUM or incomplete units preserve raw samples and produce an explicit non-conversion status.
+
+Channel Time Skew and Channel Sample Skew are retained independently. If exactly one is supplied, its corresponding time offset is exposed. If both are supplied, both candidate representations are exposed, the canonical start offset remains null, and the consistency state is marked `not_reconciled`; the decoder does not select a preferred attribute or invent a tolerance. Channel Offset remains separate metadata. The decoder does not resample, align, interpolate or filter channels.
 
 ## Integrity and validity metadata
 
-The SHA-256 digest is calculated over the supplied Waveform Data value bytes, including any DICOM value padding byte. The declared Waveform Padding Value is represented as a separate per-channel mask. Channel Status and filter metadata are preserved, not silently corrected. Channel Minimum/Maximum Values are preserved as declared valid-range metadata and are not assumed to be the observed signal extrema.
+The SHA-256 digest is calculated over the supplied Waveform Data value bytes, including any DICOM value padding byte. The declared Waveform Padding Value is represented as a separate per-channel mask and must be null/absent or an integer in the declared stored-value range. The DICOM Value Field's even-length byte padding is not treated as a waveform sample. Channel Status, filter metadata and all enumerable attributes supplied in each parsed Channel Definition Sequence item are recursively copied into the channel metadata snapshot, including nested source-waveform, derivation, filter-characteristics and impedance sequences when the parser supplies them. Fields omitted by the upstream parser cannot be recovered here. Channel Minimum/Maximum Values are preserved as declared valid-range metadata and are not assumed to be the observed signal extrema.
 
 ## Explicit limitations
+
+The decoder does not resolve conflicting or simultaneously supplied skew representations. When both skew attributes are present it preserves both and leaves the canonical offset unresolved. The metadata snapshot reflects the parsed channel-definition item received by this component; it does not prove that the upstream parser extracted every attribute required by a particular IOD.
 
 - No DICOM Part 10 parsing or SOP Class/IOD validation.
 - No compressed transfer syntax decoding; caller must supply decoded Waveform Data value bytes.

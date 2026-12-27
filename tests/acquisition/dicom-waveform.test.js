@@ -175,13 +175,101 @@ test("waveform padding samples are null in calibrated physical values", () => {
   assert.deepEqual(channel.physical_calibration.samples_millivolts, [null, 1, 2]);
 });
 
-test("both declared channel skew attributes are preserved for audit", () => {
+test("both declared channel skew attributes are preserved without silent precedence", () => {
   const result = decodeDicomWaveformMultiplex(base({ channelDefinitions: [{ channelTimeSkew: 0.001, channelSampleSkew: 0.5 }, {}] }));
-  assert.equal(result.channels[0].channel_start_offset_seconds, 0.001);
-  assert.equal(result.channels[0].declared_channel_sample_skew, 0.5);
-  assert.equal(result.channels[0].declared_channel_time_skew_seconds, 0.001);
+  const channel = result.channels[0];
+  assert.equal(channel.channel_start_offset_seconds, null);
+  assert.equal(channel.channel_start_offset_source, "both_specified_unresolved");
+  assert.equal(channel.channel_skew_consistency_status, "not_reconciled");
+  assert.equal(channel.channel_time_skew_seconds, 0.001);
+  assert.equal(channel.channel_sample_skew_seconds, 0.001);
+  assert.equal(channel.declared_channel_sample_skew, 0.5);
+  assert.equal(channel.declared_channel_time_skew_seconds, 0.001);
 });
 
 test("invalid waveform originality is rejected", () => {
   assert.throws(() => decodeDicomWaveformMultiplex(base({ waveformOriginality: "ESTIMATED" })), /waveformOriginality/);
+});
+
+test("multi-byte typed-array views are rejected instead of being reinterpreted as host memory bytes", () => {
+  assert.throws(() => decodeDicomWaveformMultiplex(base({ waveformData: new Int16Array([1, 2, 3]) })), /one-byte typed-array view/);
+  assert.throws(() => decodeDicomWaveformMultiplex(base({ waveformData: new Float32Array([1, 2, 3]) })), /one-byte typed-array view/);
+});
+
+test("one-byte typed-array views remain valid byte containers", () => {
+  const bytes = encode16([7, 8]);
+  const byteView = new Uint8ClampedArray(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const result = decodeDicomWaveformMultiplex(base({
+    waveformData: byteView,
+    numberOfWaveformChannels: 1,
+    numberOfWaveformSamples: 2,
+    channelDefinitions: [{}],
+  }));
+  assert.deepEqual(result.channels[0].raw_samples, [7, 8]);
+});
+
+
+test("all enumerable parsed channel attributes and nested provenance sequences are retained", () => {
+  const channelDefinition = {
+    sourceWaveformSequence: [{ referencedSOPInstanceUID: "1.2.3" }],
+    channelDerivationDescription: "derived for test fixture",
+    filterLowFrequencyCharacteristics: [{ lowFrequency: 0.05 }],
+    filterHighFrequencyCharacteristics: [{ highFrequency: 150 }],
+    notchFilterCharacteristics: [{ frequency: 60 }],
+    channelImpedanceSequence: [{ impedance: 250 }],
+  };
+  const result = decodeDicomWaveformMultiplex(base({ channelDefinitions: [channelDefinition, {}] }));
+  assert.deepEqual(result.channels[0].metadata, channelDefinition);
+  assert.equal(result.channels[0].metadata.sourceWaveformSequence[0].referencedSOPInstanceUID, "1.2.3");
+});
+
+test("unsigned 32-bit boundary values decode exactly", () => {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  view.setUint32(0, 0, true);
+  view.setUint32(4, 0xffffffff, true);
+  const result = decodeDicomWaveformMultiplex(base({
+    waveformData: buffer,
+    numberOfWaveformChannels: 1,
+    numberOfWaveformSamples: 2,
+    waveformBitsAllocated: 32,
+    waveformBitsStored: 32,
+    waveformSampleInterpretation: "UL",
+    channelDefinitions: [{}],
+  }));
+  assert.deepEqual(result.channels[0].raw_samples, [0, 4294967295]);
+});
+
+test("signed and unsigned 64-bit safe-integer boundaries decode without precision loss", () => {
+  const signedBuffer = new ArrayBuffer(8);
+  new DataView(signedBuffer).setBigInt64(0, BigInt(Number.MIN_SAFE_INTEGER), true);
+  const signed = decodeDicomWaveformMultiplex(base({
+    waveformData: signedBuffer,
+    numberOfWaveformChannels: 1,
+    numberOfWaveformSamples: 1,
+    waveformBitsAllocated: 64,
+    waveformBitsStored: 64,
+    waveformSampleInterpretation: "SV",
+    channelDefinitions: [{}],
+  }));
+  assert.deepEqual(signed.channels[0].raw_samples, [Number.MIN_SAFE_INTEGER]);
+
+  const unsignedBuffer = new ArrayBuffer(8);
+  new DataView(unsignedBuffer).setBigUint64(0, BigInt(Number.MAX_SAFE_INTEGER), true);
+  const unsigned = decodeDicomWaveformMultiplex(base({
+    waveformData: unsignedBuffer,
+    numberOfWaveformChannels: 1,
+    numberOfWaveformSamples: 1,
+    waveformBitsAllocated: 64,
+    waveformBitsStored: 64,
+    waveformSampleInterpretation: "UV",
+    channelDefinitions: [{}],
+  }));
+  assert.deepEqual(unsigned.channels[0].raw_samples, [Number.MAX_SAFE_INTEGER]);
+});
+
+test("null waveform padding is treated as absent and out-of-range padding is rejected", () => {
+  const withoutPadding = decodeDicomWaveformMultiplex(base({ waveformPaddingValue: null }));
+  assert.equal(withoutPadding.channels[0].padding_mask, null);
+  assert.throws(() => decodeDicomWaveformMultiplex(base({ waveformPaddingValue: 32768 })), /outside the 16-bit signed/);
 });
