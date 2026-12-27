@@ -1,4 +1,4 @@
-# DICOM Waveform Data value decoder — protocol v0.2 — protocol v0.1
+# DICOM Waveform Data value decoder — protocol v0.2
 
 ## Scope boundary
 
