@@ -1,6 +1,7 @@
 import { decodeDicomWaveformMultiplex } from "../dicom-waveform/decode.js";
 import { parseDicomPart10 } from "./parser.js";
 import { assessDicomChannelStatus } from "../../metrology/dicom-channel-status.js";
+import { resolveDicomWaveformAnnotations } from "../../metrology/dicom-waveform-annotations.js";
 
 const SIGNED_SAMPLE_INTERPRETATIONS = new Set(["SB", "SS", "SL", "SV"]);
 
@@ -41,6 +42,7 @@ export function decodeDicomPart10Waveforms(input, options = {}) {
   const { decoder = decodeDicomWaveformMultiplex, ...parserOptions } = options;
   if (typeof decoder !== "function") throw new TypeError("decoder must be a function");
   const parsed = parseDicomPart10(input, parserOptions);
+  const annotationAssessment = resolveDicomWaveformAnnotations(parsed.waveformAnnotations ?? [], parsed.waveformGroups);
   const groups = parsed.waveformGroups.map((group, index) => {
     const bitsStoredByChannel = group.waveformBitsStoredByChannel;
     const decoderBitsStored = Math.max(...bitsStoredByChannel);
@@ -60,12 +62,13 @@ export function decodeDicomPart10Waveforms(input, options = {}) {
       waveformOriginality: group.waveformOriginality,
     });
     validatePerChannelStoredRanges(rawDecoded, bitsStoredByChannel, group.waveformSampleInterpretation);
-    const channelsWithStatusAssessment = Object.freeze(rawDecoded.channels.map((channel) => Object.freeze({
+    const channelsWithStatusAssessment = Object.freeze(rawDecoded.channels.map((channel, channelIndex) => Object.freeze({
       ...channel,
       channel_status_assessment: assessDicomChannelStatus({
         channelStatus: channel.channel_status,
         physicalCalibrationStatus: channel.physical_calibration?.status ?? null,
       }),
+      temporal_annotations: annotationAssessment.by_channel[index][channelIndex],
     })));
     const decoded = Object.freeze({
       ...rawDecoded,
@@ -108,6 +111,8 @@ export function decodeDicomPart10Waveforms(input, options = {}) {
     fileMeta: parsed.fileMeta,
     dataset: parsed.dataset,
     waveformGroups: Object.freeze(groups),
+    waveformAnnotations: annotationAssessment.annotations,
+    annotationAssessment,
     diagnostics: parsed.diagnostics,
     iodValidation: parsed.iodValidation,
     clinicalInterpretation: Object.freeze({ status: "not_performed", reason: "This adapter decodes acquisition values only; it does not assess ECG quality, morphology, diagnosis or prognosis." }),

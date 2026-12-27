@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardiosignal.local/contracts/v1/dicom-waveform-annotation-assessment.schema.json",
+  "title": "CardioSignal DICOM Waveform Annotation Temporal Assessment",
+  "description": "Evidence-only resolution of Waveform Annotation channel references and temporal coordinates. Annotation meaning does not automatically change Channel Status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_version", "annotations", "by_channel", "invariants"],
+  "properties": {
+    "schema_version": { "const": "cardiosignal.dicom-waveform-annotation-assessment/1.0" },
+    "policy_version": { "const": "dicom-waveform-annotation-temporal-policy/1.0.0" },
+    "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotation" } },
+    "by_channel": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/annotation" } } },
+    "invariants": {
+      "type": "object", "additionalProperties": false,
+      "required": ["raw_waveform_samples", "decoder_physical_values", "channel_status_assessment", "annotation_content", "automatic_status_transition"],
+      "properties": {
+        "raw_waveform_samples": { "const": "UNCHANGED" }, "decoder_physical_values": { "const": "UNCHANGED" },
+        "channel_status_assessment": { "const": "UNCHANGED" }, "annotation_content": { "const": "PRESERVED" },
+        "automatic_status_transition": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "point": { "type": "object", "oneOf": [
+      { "required": ["samplePosition"], "properties": { "samplePosition": { "type": "integer", "minimum": 1 } }, "additionalProperties": false },
+      { "required": ["timeOffsetSeconds"], "properties": { "timeOffsetSeconds": { "type": "number", "minimum": 0 } }, "additionalProperties": false },
+      { "required": ["dicomDateTime"], "properties": { "dicomDateTime": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+    ]},
+    "segment": {
+      "type": "object", "additionalProperties": false, "required": ["start", "end", "boundarySemantics"],
+      "properties": {
+        "start": { "oneOf": [{ "$ref": "#/$defs/point" }, { "type": "null" }] },
+        "end": { "oneOf": [{ "$ref": "#/$defs/point" }, { "type": "null" }] },
+        "boundarySemantics": { "type": "string" }
+      }
+    },
+    "annotation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "annotation_index", "source", "referenced_channels", "resolution_status", "resolution_reason", "temporal_extent", "channel_status_candidate", "disposition", "effective_channel_disposition"],
+      "properties": {
+        "schema_version": { "const": "cardiosignal.dicom-waveform-annotation-assessment/1.0" },
+        "annotation_index": { "type": "integer", "minimum": 0 }, "source": { "type": "object" },
+        "referenced_channels": { "type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["multiplexGroupNumber", "channelNumber", "channelIndex"],
+          "properties": {
+            "multiplexGroupNumber": { "type": "integer", "minimum": 1 }, "channelNumber": { "type": "integer", "minimum": 1 },
+            "channelIndex": { "type": "integer", "minimum": 0 }
+          }
+        }},
+        "resolution_status": { "enum": ["RESOLVED", "REQUIRES_REVIEW"] },
+        "resolution_reason": { "type": ["string", "null"] },
+        "temporal_extent": {
+          "type": "object", "additionalProperties": false,
+          "required": ["coordinate_system", "temporal_range_type", "points", "segments"],
+          "properties": {
+            "coordinate_system": { "enum": ["FULL_CHANNEL", "SAMPLE_POSITION_1_BASED", "TIME_OFFSET_SECONDS", "ABSOLUTE_DICOM_DATETIME", null] },
+            "temporal_range_type": { "type": ["string", "null"] },
+            "points": { "type": "array", "items": { "$ref": "#/$defs/point" }},
+            "segments": { "type": "array", "items": { "$ref": "#/$defs/segment" }}
+          }
+        },
+        "channel_status_candidate": { "oneOf": [
+          { "type": "null" },
+          { "type": "object", "additionalProperties": false,
+            "required": ["source", "reportedValue", "proposedChannelDisposition", "requiresManualReview", "appliedAutomatically"],
+            "properties": {
+              "source": { "const": "CARDIOSIGNAL_EXPLICIT_TEXT_CONVENTION" },
+              "reportedValue": { "enum": ["OK", "TEST DATA", "DISCONNECTED", "QUESTIONABLE", "INVALID", "UNCALIBRATED", "UNZEROED"] },
+              "proposedChannelDisposition": { "enum": ["STATUS_OK_ONLY", "EXCLUDE_TEST_DATA", "EXCLUDE_CHANNEL", "REQUIRES_REVIEW", "REJECT_CHANNEL"] },
+              "requiresManualReview": { "const": true }, "appliedAutomatically": { "const": false }
+            }
+          }
+        ]},
+        "disposition": { "enum": ["STATUS_CANDIDATE_REQUIRES_MANUAL_REVIEW", "ANNOTATION_EVIDENCE_ONLY", "UNRESOLVED_REQUIRES_REVIEW"] },
+        "effective_channel_disposition": { "const": "UNCHANGED" }
+      }
+    }
+  }
+}

@@ -169,6 +169,7 @@ test("Part 10 adapter attaches Channel Status assessment without mutating sample
   assert.equal(assessment.physical_conversion_status, "CONVERSION_APPLIED_FROM_DICOM_METADATA");
   assert.equal(assessment.preservation.physical_calibration_verified, false);
   assert.equal(assessment.preservation.raw_samples, "UNCHANGED");
+  assert.deepEqual(channel.temporal_annotations, []);
 });
 
 test("Part 10 adapter does not infer OK when optional Channel Status is absent", () => {

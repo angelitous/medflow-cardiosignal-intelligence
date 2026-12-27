@@ -69,7 +69,7 @@ export function assessDicomChannelStatus({ channelStatus = null, physicalCalibra
   if (consistency === "CONFLICTING_OK_WITH_NON_OK") rationale.push("OK appears together with one or more non-OK values; this combination is treated as conflicting and requires review.");
   if (parsed.fieldState === "INVALID") rationale.push("The Channel Status attribute contains an empty or zero-multiplicity value; it is not treated as a valid status declaration.");
   if (conversionStatus === "CONVERSION_APPLIED_FROM_DICOM_METADATA") rationale.push("Physical-unit values were converted using DICOM channel metadata; this assessment does not independently verify acquisition hardware or calibration traceability.");
-  rationale.push("This assessment is channel-level. Annotation-based time intervals for status changes are not resolved in this increment; non-OK dispositions conservatively apply to the complete channel pending interval reconciliation.");
+  rationale.push("This assessment remains channel-level. Waveform annotations are resolved separately as temporal evidence and never override Channel Status without a separately governed, reviewed status-transition profile.");
   return Object.freeze({
     schema_version: "cardiosignal.dicom-channel-status-assessment/1.0",
     policy_version: "dicom-waveform-channel-status-policy/1.0.0",

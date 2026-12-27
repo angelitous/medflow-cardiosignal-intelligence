@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cardiosignal.local/contracts/v1/dicom-part10-waveform-adapter-result.schema.json",
   "title": "CardioSignal DICOM Part 10 Waveform Adapter Result",
-  "description": "Versioned result envelope for the constrained ECG Waveform Storage Part 10 parser adapter. A successful parse does not imply full IOD conformance or clinical validity.",
+  "description": "Versioned result envelope for the constrained ECG Waveform Storage Part 10 parser adapter. Waveform annotations are exposed as temporal evidence; a successful parse does not imply full IOD conformance or clinical validity.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,11 @@
     "waveformGroups",
     "diagnostics",
     "iodValidation",
-    "clinicalInterpretation"
+    "clinicalInterpretation",
+    "waveformAnnotations",
+    "annotationAssessment",
+    "waveformAnnotations",
+    "annotationAssessment"
   ],
   "properties": {
     "adapter": {
@@ -380,6 +384,15 @@
           "type": "string"
         }
       }
+    },
+    "waveformAnnotations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "annotationAssessment": {
+      "$ref": "dicom-waveform-annotation-assessment.schema.json"
     }
   }
 }

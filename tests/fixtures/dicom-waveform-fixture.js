@@ -205,6 +205,25 @@ function defaultSamples(interpretation, channelCount, sampleCount) {
   return values;
 }
 
+function waveformAnnotation(explicitVr, annotation) {
+  const channelPairs = annotation.referencedWaveformChannels ?? annotation.channels ?? [[1, 1]];
+  const flatPairs = channelPairs.flat();
+  if (flatPairs.some((value) => !Number.isInteger(value) || value < 0 || value > 0xffff)) throw new RangeError("Referenced Waveform Channels fixture values must be unsigned 16-bit integers");
+  const channelBytes = Buffer.concat(flatPairs.map((value) => u16(value)));
+  const values = [
+    ...(annotation.conceptNameCode ? [sequence("0040A043", [codeItem(explicitVr, annotation.conceptNameCode.codeValue, annotation.conceptNameCode.codingSchemeDesignator, annotation.conceptNameCode.codeMeaning, annotation.conceptNameCode.codingSchemeVersion)], explicitVr)] : []),
+    element("0040A0B0", "US", channelBytes, explicitVr),
+    ...(annotation.temporalRangeType ? [element("0040A130", "CS", text(annotation.temporalRangeType), explicitVr)] : []),
+    ...(annotation.samplePositions ? [element("0040A132", "UL", Buffer.concat(annotation.samplePositions.map((value) => u32(value))), explicitVr)] : []),
+    ...(annotation.timeOffsetsSeconds ? [element("0040A138", "DS", text(annotation.timeOffsetsSeconds.map(String).join(String.fromCharCode(92))), explicitVr)] : []),
+    ...(annotation.referencedDateTimes ? [element("0040A13A", "DT", text(annotation.referencedDateTimes.join(String.fromCharCode(92))), explicitVr)] : []),
+    ...(annotation.conceptCode ? [sequence("0040A168", [codeItem(explicitVr, annotation.conceptCode.codeValue, annotation.conceptCode.codingSchemeDesignator, annotation.conceptCode.codeMeaning, annotation.conceptCode.codingSchemeVersion)], explicitVr)] : []),
+    ...(annotation.annotationGroupNumber !== undefined ? [element("0040A180", "US", u16(annotation.annotationGroupNumber), explicitVr)] : []),
+    ...(annotation.text !== undefined ? [element("00700006", "UT", text(annotation.text), explicitVr)] : []),
+  ];
+  return Buffer.concat(sortDataSetElements(values));
+}
+
 function waveformGroup(explicitVr, options = {}) {
   const interpretation = options.interpretation ?? "SS";
   const bitsAllocated = options.bitsAllocated ?? SAMPLE_WIDTHS[interpretation];
@@ -338,6 +357,9 @@ export function buildDicomWaveformFixture(options = {}) {
     datasetElements.push(element("00181800", "CS", text(options.acquisitionTimeSynchronized), explicitVr));
   }
   datasetElements.push(waveformSequence);
+  if (Array.isArray(options.waveformAnnotations) && options.waveformAnnotations.length > 0) {
+    datasetElements.push(sequence("0040B020", options.waveformAnnotations.map((annotation) => waveformAnnotation(explicitVr, annotation)), explicitVr, options.undefinedSequences === true));
+  }
   if (options.duplicateSopClass) datasetElements.push(element("00080016", "UI", text(sopClassUID), explicitVr));
 
   const dataset = Buffer.concat(sortDataSetElements(datasetElements));

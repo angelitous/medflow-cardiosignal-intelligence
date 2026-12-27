@@ -87,3 +87,27 @@ Before a production clinical pipeline acts on these dispositions:
 2. Characterize Annotation references and exact status-change intervals where vendors emit them.
 3. Obtain device-specific Conformance Statements and real authorized exports.
 4. Establish task-specific signal-quality and metrology acceptance criteria through independent protocols; do not derive such thresholds from these defined terms alone.
+
+
+## 8. Waveform Annotation temporal reconciliation — Phase 5E.2
+
+The parser preserves DICOM Waveform Annotation Sequence (0040,B020), including text or coded concepts, referenced channels, temporal range type, sample positions, time offsets, absolute DateTime values and annotation group number. The resolver uses the DICOM-defined pair of one-based multiplex-group ordinal and channel ordinal. Channel number zero expands to all channels in the referenced group.
+
+Temporal coordinates remain in their source coordinate system:
+- Referenced Sample Positions are one-based and resolve only when all referenced channels belong to one multiplex group; positions are checked against that group's sample count.
+- Referenced Time Offsets remain exact seconds after the start of the referenced multiplex group's data; they are not rounded to sample indices.
+- Referenced DateTime values remain absolute DICOM date-time strings. No conversion to sample indices is attempted because acquisition-clock synchronization and time anchoring are outside this increment.
+- POINT/MULTIPOINT preserve points; SEGMENT/MULTISEGMENT preserve endpoint pairs; BEGIN/END preserve open-ended bounds; absence of Temporal Range Type and temporal coordinates denotes the full temporal extent of referenced channels.
+
+Invalid channel references, invalid value multiplicity, out-of-range coordinates and sample-position references spanning multiple multiplex groups remain unresolved review evidence. They are not attached to a partially inferred channel target.
+
+### Status interpretation boundary
+
+DICOM defines annotation structure and waveform coordinates but not a universal convention that makes arbitrary annotation text a Channel Status transition. CardioSignal recognizes a candidate only for the exact platform convention `CHANNEL STATUS: <defined Channel Status term>` in Unformatted Text Value. A candidate is always marked `requiresManualReview: true`, `appliedAutomatically: false`, and `effective_channel_disposition: UNCHANGED`. Other annotation text and coded concepts are preserved without semantic coercion.
+
+The per-channel annotation list is separate from the existing channel-level Channel Status assessment. No annotation changes raw samples, decoder physical values, padding masks or channel-level status. This layer is temporal evidence reconciliation, not an IOD validator or clinical-quality classifier.
+
+Normative sources:
+- [DICOM PS3.3 2026e C.10.10 — Waveform Annotation Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.10.10.html)
+- [DICOM PS3.3 C.39.8 — Temporal Range Macro](https://dicom.nema.org/Medical/dicom/2026a/output/chtml/part03/sect_C.39.8.html)
+- [DICOM PS3.3 C.39.8.2 — Referenced Sample Position](https://dicom.nema.org/medical/dicom/2026c/output/chtml/part03/sect_C.39.8.2.html)

@@ -20,7 +20,11 @@ const IMPLICIT_VR = new Map([
   ["00080005", "CS"], ["00080016", "UI"], ["00080018", "UI"],
   ["00080022", "DA"], ["0008002A", "DT"], ["00080032", "TM"], ["00080060", "CS"],
   ["00080070", "LO"], ["00081010", "SH"], ["00081090", "LO"],
-  ["00080100", "SH"], ["00080102", "SH"], ["00080104", "LO"],
+  ["00080100", "SH"], ["00080102", "SH"], ["00080103", "SH"], ["00080104", "LO"],
+  ["0040A043", "SQ"], ["0040A0B0", "US"], ["0040A130", "CS"], ["0040A132", "UL"],
+  ["0040A138", "DS"], ["0040A13A", "DT"], ["0040A168", "SQ"], ["0040A180", "US"],
+  ["0040A195", "SQ"], ["0040A30A", "DS"], ["004008EA", "SQ"], ["00700006", "UT"],
+  ["0040B020", "SQ"],
   ["003A0004", "CS"], ["003A0005", "US"], ["003A0010", "UL"], ["003A001A", "DS"],
   ["003A0020", "SH"], ["003A0200", "SQ"], ["003A0202", "IS"], ["003A0203", "SH"],
   ["003A0205", "CS"], ["003A0208", "SQ"], ["003A0209", "SQ"], ["003A020A", "SQ"],
@@ -69,13 +73,21 @@ const KEYWORDS = new Map([
   ["54000110", "channelMinimumValue"], ["54000112", "channelMaximumValue"],
   ["54001004", "waveformBitsAllocated"], ["54001006", "waveformSampleInterpretation"],
   ["5400100A", "waveformPaddingValue"], ["54001010", "waveformData"], ["00080100", "codeValue"],
-  ["00080102", "codingSchemeDesignator"], ["00080104", "codeMeaning"],
+  ["00080102", "codingSchemeDesignator"], ["00080103", "codingSchemeVersion"], ["00080104", "codeMeaning"],
+  ["0040A043", "conceptNameCodeSequence"], ["0040A0B0", "referencedWaveformChannels"],
+  ["0040A130", "temporalRangeType"], ["0040A132", "referencedSamplePositions"],
+  ["0040A138", "referencedTimeOffsetsSeconds"], ["0040A13A", "referencedDateTimes"],
+  ["0040A168", "conceptCodeSequence"], ["0040A180", "annotationGroupNumber"],
+  ["0040A195", "modifierCodeSequence"], ["0040A30A", "numericValue"],
+  ["004008EA", "measurementUnitsCodeSequence"], ["00700006", "unformattedTextValue"],
+  ["0040B020", "waveformAnnotationSequence"],
 ]);
 
 const IMPLICIT_SEQUENCE_TAGS = new Set([
   "54000100", "003A0200", "003A0208", "003A0209", "003A020A", "003A0211", "003A0312",
   "003A0318", "003A0319", "003A0321", "003A0323", "003A0325", "003A0326", "003A0328",
   "003A032A", "003A032C", "003A032D",
+  "0040A043", "0040A168", "0040A195", "004008EA", "0040B020",
 ]);
 const ITEM_TAG = 0xfffee000;
 const ITEM_DELIMITATION_TAG = 0xfffee00d;
@@ -457,6 +469,39 @@ function decodeWaveformPaddingValue(bytes, interpretation, offset) {
   return Number(value);
 }
 
+function mapCodeSequence(elements, tag) {
+  const items = elementValue(elements, tag);
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => ({
+    codeValue: textValue(item, "00080100") ?? null,
+    codingSchemeDesignator: textValue(item, "00080102") ?? null,
+    codingSchemeVersion: textValue(item, "00080103") ?? null,
+    codeMeaning: textValue(item, "00080104") ?? null,
+  }));
+}
+
+function mapWaveformAnnotation(elements, annotationIndex) {
+  const mapped = mapToObject(elements);
+  const asArray = (value) => value === undefined || value === null ? [] : Array.isArray(value) ? value : [value];
+  return {
+    annotationIndex,
+    unformattedTextValue: textValue(elements, "00700006") ?? null,
+    conceptNameCodeSequence: mapCodeSequence(elements, "0040A043"),
+    conceptCodeSequence: mapCodeSequence(elements, "0040A168"),
+    modifierCodeSequence: mapCodeSequence(elements, "0040A195"),
+    referencedWaveformChannels: asArray(elementValue(elements, "0040A0B0")),
+    temporalRangeType: textValue(elements, "0040A130") ?? null,
+    referencedSamplePositions: asArray(elementValue(elements, "0040A132")),
+    referencedTimeOffsetsSeconds: asArray(elementValue(elements, "0040A138")),
+    referencedDateTimes: asArray(elementValue(elements, "0040A13A")),
+    annotationGroupNumber: numberValue(elements, "0040A180") ?? null,
+    numericValue: asArray(elementValue(elements, "0040A30A")),
+    measurementUnitsCodeSequence: mapCodeSequence(elements, "004008EA"),
+    parsedAttributes: parsedAttributes(elements),
+    sourceAttributes: mapped,
+  };
+}
+
 function validateWaveformGroup(group, groupIndex) {
   const channels = numberValue(group, "003A0005");
   const samples = numberValue(group, "003A0010");
@@ -609,6 +654,9 @@ export function parseDicomPart10(input, options = {}) {
 
   const waveformSequence = elementValue(parsedDataset.elements, "54000100");
   if (!Array.isArray(waveformSequence) || waveformSequence.length === 0) fail("MISSING_WAVEFORM_SEQUENCE", "Dataset does not contain a non-empty Waveform Sequence (5400,0100)", 0, "54000100");
+  const annotationSequence = elementValue(parsedDataset.elements, "0040B020") ?? [];
+  if (!Array.isArray(annotationSequence)) fail("INVALID_WAVEFORM_ANNOTATION_SEQUENCE", "Waveform Annotation Sequence (0040,B020) must contain sequence Items", 0, "0040B020");
+  const waveformAnnotations = annotationSequence.map(mapWaveformAnnotation);
   let waveformGroups;
   try {
     waveformGroups = waveformSequence.map(validateWaveformGroup);
@@ -640,6 +688,7 @@ export function parseDicomPart10(input, options = {}) {
       parsedElementCount: state.elements,
     }),
     waveformGroups: Object.freeze(waveformGroups),
+    waveformAnnotations: Object.freeze(waveformAnnotations),
     diagnostics: Object.freeze(fileMeta.warnings),
     iodValidation: Object.freeze({ status: "not_performed", reason: "Phase 4A parses the Part 10 structure and waveform values; SOP Class/IOD conformance validation is a separate validation adapter." }),
   });
