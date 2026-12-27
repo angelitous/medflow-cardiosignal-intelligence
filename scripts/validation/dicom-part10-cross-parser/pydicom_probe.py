@@ -45,7 +45,7 @@ def inspect_file(entry: dict) -> dict:
             units = getattr(definition, "ChannelSensitivityUnitsSequence", None)
             unit = units[0] if units else None
             channels.append({
-                "channel_number": optional_number(definition, "ChannelNumber"),
+                "channel_number": optional_number(definition, "WaveformChannelNumber"),
                 "channel_label": getattr(definition, "ChannelLabel", None),
                 "sensitivity": optional_number(definition, "ChannelSensitivity"),
                 "sensitivity_correction_factor": optional_number(definition, "ChannelSensitivityCorrectionFactor"),
