@@ -1,3 +1,4 @@
-# Reproducible independent waveform oracle; Python 3.12 in CI.
+# Reproducible independent waveform oracle and DICOM validators.
 pydicom==3.0.2
 numpy==2.2.6
+dicom3tools==20260927

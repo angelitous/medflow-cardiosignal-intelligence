@@ -47,7 +47,7 @@ function text(value) { return Buffer.from(String(value), "ascii"); }
 
 function encodeSamples(values, interpretation) {
   const bits = SAMPLE_WIDTHS[interpretation];
-  if (!bits) throw new RangeError(`Unsupported fixture sample interpretation ${interpretation}`);
+  if (!bits) throw new RangeError("Unsupported fixture sample interpretation " + interpretation);
   const width = bits / 8;
   const output = Buffer.alloc(values.length * width);
   values.forEach((raw, index) => {
@@ -62,7 +62,7 @@ function encodeSamples(values, interpretation) {
       case "UL": output.writeUInt32LE(value, offset); break;
       case "SV": output.writeBigInt64LE(value, offset); break;
       case "UV": output.writeBigUInt64LE(value, offset); break;
-      default: throw new RangeError(`Unsupported fixture sample interpretation ${interpretation}`);
+      default: throw new RangeError("Unsupported fixture sample interpretation " + interpretation);
     }
   });
   return output;
@@ -99,29 +99,34 @@ function codedUnits(explicitVr) {
   return sequence("003A0211", [code], explicitVr);
 }
 
+function channelSource(explicitVr, options, channelIndex) {
+  const codeValue = options.channelSourceCodeValue ?? (channelIndex === 0 ? "2:2" : "2:1");
+  const codeMeaning = options.channelSourceCodeMeaning ?? (channelIndex === 0 ? "Lead II" : "Lead I");
+  const codingScheme = options.channelSourceCodingScheme ?? "MDC";
+  const sourceCode = Buffer.concat([
+    element("00080100", "SH", text(codeValue), explicitVr),
+    element("00080102", "SH", text(codingScheme), explicitVr),
+    element("00080104", "LO", text(codeMeaning), explicitVr),
+  ]);
+  return sequence("003A0208", [sourceCode], explicitVr, options.undefinedNestedSequence === true);
+}
+
 function channelDefinition(explicitVr, options, channelIndex) {
   const channelLabelBytes = options.channelLabelBytes?.[channelIndex];
-  const channelLabel = options.channelLabels?.[channelIndex] ?? (channelIndex === 0 ? "II" : `CH${channelIndex + 1}`);
+  const channelLabel = options.channelLabels?.[channelIndex] ?? (channelIndex === 0 ? "II" : "CH" + (channelIndex + 1));
   const channelLabelValue = channelLabelBytes ? Buffer.from(channelLabelBytes) : Buffer.from(channelLabel, options.specificCharacterSet === "ISO_IR 192" ? "utf8" : "ascii");
   const values = [
     element("003A0202", "IS", text(String(channelIndex + 1)), explicitVr),
     element("003A0203", "SH", channelLabelValue, explicitVr),
     ...(options.channelDerivationDescription ? [element("003A020C", "LO", text(options.channelDerivationDescription), explicitVr)] : []),
     element("003A0210", "DS", text(String(options.sensitivity ?? "0.5")), explicitVr),
-    codedUnits(explicitVr),
-    element("003A0212", "DS", text("1"), explicitVr),
-    element("003A0213", "DS", text("0"), explicitVr),
+    ...(!options.omitChannelSensitivityUnits ? [codedUnits(explicitVr)] : []),
+    ...(!options.omitChannelSensitivityCorrectionFactor ? [element("003A0212", "DS", text("1"), explicitVr)] : []),
+    ...(!options.omitChannelBaseline ? [element("003A0213", "DS", text("0"), explicitVr)] : []),
   ];
   if (options.channelTimeSkew !== undefined) values.push(element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr));
   if (options.channelSampleSkew !== undefined) values.push(element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr));
-  if (options.includeChannelSourceSequence) {
-    const sourceCode = Buffer.concat([
-      element("00080100", "SH", text("MDC"), explicitVr),
-      element("00080102", "SH", text("MDC"), explicitVr),
-      element("00080104", "LO", text("Lead II"), explicitVr),
-    ]);
-    values.push(sequence("003A0208", [sourceCode], explicitVr, options.undefinedNestedSequence === true));
-  }
+  if (options.includeChannelSourceSequence) values.push(channelSource(explicitVr, options, channelIndex));
   return Buffer.concat(values);
 }
 
@@ -136,7 +141,7 @@ function defaultSamples(interpretation, channelCount, sampleCount) {
   for (let sample = 0; sample < sampleCount; sample += 1) {
     for (let channel = 0; channel < channelCount; channel += 1) {
       const seed = base[sample % base.length];
-      values.push(channel === 0 ? seed : interpretation === "SB" || interpretation === "SS" || interpretation === "SL" || interpretation === "SV" ? (channel + 1) * 10 : (channel + 1) * 10);
+      values.push(channel === 0 ? seed : (channel + 1) * 10);
     }
   }
   return values;
@@ -153,7 +158,7 @@ function waveformGroup(explicitVr, options = {}) {
   const samples = options.waveformBytes ? Buffer.from(options.waveformBytes) : encodeSamples(sampleValues, interpretation);
   const definitions = Array.from({ length: channelCount }, (_, index) => channelDefinition(explicitVr, options, index));
   const group = [
-    element("003A0004", "CS", text("ORIGINAL"), explicitVr),
+    ...(!options.omitWaveformOriginality ? [element("003A0004", "CS", text("ORIGINAL"), explicitVr)] : []),
     element("003A0005", "US", u16(channelCount), explicitVr),
     element("003A0010", "UL", u32(sampleCount), explicitVr),
     element("003A001A", "DS", text(String(options.samplingFrequencyValue ?? options.samplingFrequencyHz ?? 500)), explicitVr),
@@ -177,16 +182,21 @@ function waveformGroup(explicitVr, options = {}) {
   return Buffer.concat(group);
 }
 
-function fileMeta(transferSyntaxUID, sopClassUID = "1.2.840.10008.5.1.4.1.1.9.1.1", sopInstanceUID = "2.25.123456789012345678901234567890123456") {
+function fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID, options = {}) {
   const explicit = true;
-  const withoutLength = Buffer.concat([
-    element("00020001", "OB", Buffer.from([0, 1]), explicit),
+  const values = [
+    ...(!options.omitFileMetaVersion ? [element("00020001", "OB", Buffer.from([0, 1]), explicit)] : []),
     element("00020002", "UI", text(sopClassUID), explicit),
     element("00020003", "UI", text(sopInstanceUID), explicit),
     element("00020010", "UI", text(transferSyntaxUID), explicit),
-    element("00020012", "UI", text("2.25.987654321098765432109876543210987654"), explicit),
+    ...(!options.omitImplementationClassUID ? [element("00020012", "UI", text("2.25.987654321098765432109876543210987654"), explicit)] : []),
+  ];
+  const withoutLength = Buffer.concat(values);
+  const groupLength = withoutLength.length + (options.fileMetaGroupLengthDelta ?? 0);
+  return Buffer.concat([
+    ...(!options.omitFileMetaGroupLength ? [element("00020000", "UL", u32(groupLength), explicit)] : []),
+    withoutLength,
   ]);
-  return Buffer.concat([element("00020000", "UL", u32(withoutLength.length), explicit), withoutLength]);
 }
 
 export function buildDicomWaveformFixture(options = {}) {
@@ -221,7 +231,7 @@ export function buildDicomWaveformFixture(options = {}) {
   if (options.duplicateSopClass) datasetElements.push(element("00080016", "UI", text(sopClassUID), explicitVr));
   const dataset = Buffer.concat(datasetElements);
   const encodedDataset = transferSyntaxUID === "1.2.840.10008.1.2.1.99" ? deflateRawSync(dataset) : dataset;
-  return Buffer.concat([Buffer.alloc(128), Buffer.from("DICM"), fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID), encodedDataset]);
+  return Buffer.concat([Buffer.alloc(128), Buffer.from("DICM"), fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID, options), encodedDataset]);
 }
 
 export const FIXTURE_EXPECTED = Object.freeze({
