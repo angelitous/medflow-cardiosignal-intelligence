@@ -98,7 +98,7 @@ async function main() {
       });
     }
 
-    for (const record of [records[0], records[5]]) {
+    for (const record of records.filter((item) => ["core-waveform-baseline", "missing-channel-source"].includes(item.id))) {
       const dump = run("dcmdump", ["+P", "003A,0208", record.path]);
       assert.equal(dump.status, 0, record.id + ": DCMTK dcmdump structural read");
       assert.ok(!/Dataset not in ascending tag order/i.test(dump.output), record.id + ": DCMTK detected out-of-order tags.");
