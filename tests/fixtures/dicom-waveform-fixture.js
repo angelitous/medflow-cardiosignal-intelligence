@@ -67,7 +67,6 @@ function twelveLeadAcquisitionContext(explicitVr) {
     codeItem(explicitVr, "10:11265", "MDC", "Standard 12-lead positions, electrodes placed individually"),
   ], explicitVr);
   const itemData = Buffer.concat([
-    element("0040A010", "CS", text("CONTAINS"), explicitVr),
     element("0040A040", "CS", text("CODE"), explicitVr),
     conceptName,
     conceptValue,
