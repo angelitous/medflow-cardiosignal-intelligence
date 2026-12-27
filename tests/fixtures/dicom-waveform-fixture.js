@@ -51,10 +51,11 @@ function sortDataSetElements(elements) {
   return [...elements].sort((left, right) => elementTagNumber(left) - elementTagNumber(right));
 }
 
-function codeItem(explicitVr, codeValue, codingSchemeDesignator, codeMeaning) {
+function codeItem(explicitVr, codeValue, codingSchemeDesignator, codeMeaning, codingSchemeVersion = undefined) {
   return Buffer.concat([
     element("00080100", "SH", text(codeValue), explicitVr),
     element("00080102", "SH", text(codingSchemeDesignator), explicitVr),
+    ...(codingSchemeVersion === undefined ? [] : [element("00080103", "SH", text(codingSchemeVersion), explicitVr)]),
     element("00080104", "LO", text(codeMeaning), explicitVr),
   ]);
 }
@@ -130,11 +131,12 @@ function sequence(tag, items, explicitVr, undefinedLength = false) {
   return element(tag, "SQ", body, explicitVr);
 }
 
-function codedUnits(explicitVr) {
+function codedUnits(explicitVr, options = {}) {
   const code = Buffer.concat([
-    element("00080100", "SH", text("mV"), explicitVr),
-    element("00080102", "SH", text("UCUM"), explicitVr),
-    element("00080104", "LO", text("millivolt"), explicitVr),
+    element("00080100", "SH", text(options.sensitivityUnitCodeValue ?? "mV"), explicitVr),
+    element("00080102", "SH", text(options.sensitivityUnitCodingScheme ?? "UCUM"), explicitVr),
+    ...(options.sensitivityUnitCodingSchemeVersion === undefined ? [] : [element("00080103", "SH", text(options.sensitivityUnitCodingSchemeVersion), explicitVr)]),
+    element("00080104", "LO", text(options.sensitivityUnitCodeMeaning ?? (options.sensitivityUnitCodeValue === "uV" ? "microvolt" : "millivolt"), explicitVr), explicitVr),
   ]);
   return sequence("003A0211", [code], explicitVr);
 }
@@ -149,9 +151,12 @@ function channelSource(explicitVr, options, channelIndex) {
   const codingScheme = options.channelSourceCodingSchemes?.[channelIndex]
     ?? options.channelSourceCodingScheme
     ?? "MDC";
+  const codingSchemeVersion = options.channelSourceCodingSchemeVersions?.[channelIndex]
+    ?? options.channelSourceCodingSchemeVersion;
   const sourceCode = Buffer.concat([
     element("00080100", "SH", text(codeValue), explicitVr),
     element("00080102", "SH", text(codingScheme), explicitVr),
+    ...(codingSchemeVersion === undefined ? [] : [element("00080103", "SH", text(codingSchemeVersion), explicitVr)]),
     element("00080104", "LO", text(codeMeaning), explicitVr),
   ]);
   return sequence("003A0208", [sourceCode], explicitVr, options.undefinedNestedSequence === true);
@@ -169,12 +174,13 @@ function channelDefinition(explicitVr, options, channelIndex) {
   const values = [
     element("003A0202", "IS", text(String(channelIndex + 1)), explicitVr),
     element("003A0203", "SH", channelLabelValue, explicitVr),
+    ...(options.channelStatus ? [element("003A0205", "CS", text(options.channelStatus), explicitVr)] : []),
     ...(options.includeChannelSourceSequence ? [channelSource(explicitVr, options, channelIndex)] : []),
     ...(options.channelDerivationDescription ? [element("003A020C", "LO", text(options.channelDerivationDescription), explicitVr)] : []),
     element("003A0210", "DS", text(String(options.sensitivity ?? "0.5")), explicitVr),
-    ...(!options.omitChannelSensitivityUnits ? [codedUnits(explicitVr)] : []),
-    ...(!options.omitChannelSensitivityCorrectionFactor ? [element("003A0212", "DS", text("1"), explicitVr)] : []),
-    ...(!options.omitChannelBaseline ? [element("003A0213", "DS", text("0"), explicitVr)] : []),
+    ...(!options.omitChannelSensitivityUnits ? [codedUnits(explicitVr, options)] : []),
+    ...(!options.omitChannelSensitivityCorrectionFactor ? [element("003A0212", "DS", text(String(options.sensitivityCorrectionFactor ?? 1)), explicitVr)] : []),
+    ...(!options.omitChannelBaseline ? [element("003A0213", "DS", text(String(options.channelBaseline ?? 0)), explicitVr)] : []),
     ...(options.channelTimeSkew !== undefined ? [element("003A0214", "DS", text(String(options.channelTimeSkew)), explicitVr)] : []),
     ...(options.channelSampleSkew !== undefined ? [element("003A0215", "DS", text(String(options.channelSampleSkew)), explicitVr)] : []),
     ...(!options.omitChannelBitsStored ? [element("003A021A", "US", u16(options.bitsStoredByChannel?.[channelIndex] ?? options.bitsStored ?? bitsAllocated), explicitVr)] : []),
@@ -224,7 +230,7 @@ function waveformGroup(explicitVr, options = {}) {
     ...(options.multiplexGroupTimeOffsetMs !== undefined ? [element("00181068", "DS", text(String(options.multiplexGroupTimeOffsetMs)), explicitVr)] : []),
     ...(options.triggerTimeOffsetMs !== undefined ? [element("00181069", "DS", text(String(options.triggerTimeOffsetMs)), explicitVr)] : []),
     ...(options.triggerSamplePosition !== undefined ? [element("0018106E", "UL", u32(options.triggerSamplePosition), explicitVr)] : []),
-    ...(!options.omitWaveformOriginality ? [element("003A0004", "CS", text("ORIGINAL"), explicitVr)] : []),
+    ...(!options.omitWaveformOriginality ? [element("003A0004", "CS", text(options.waveformOriginality ?? "ORIGINAL"), explicitVr)] : []),
     element("003A0005", "US", u16(channelCount), explicitVr),
     element("003A0010", "UL", u32(sampleCount), explicitVr),
     element("003A001A", "DS", text(String(options.samplingFrequencyValue ?? options.samplingFrequencyHz ?? 500)), explicitVr),
@@ -263,7 +269,9 @@ export function buildDicomWaveformFixture(options = {}) {
   const explicitVr = transferSyntaxUID !== "1.2.840.10008.1.2";
   const sopClassUID = options.sopClassUID ?? "1.2.840.10008.5.1.4.1.1.9.1.1";
   const sopInstanceUID = options.sopInstanceUID ?? "2.25.123456789012345678901234567890123456";
-  const groups = Array.from({ length: options.groupCount ?? 1 }, () => waveformGroup(explicitVr, options));
+  const groups = Array.isArray(options.waveformGroups)
+    ? options.waveformGroups.map(groupOptions => waveformGroup(explicitVr, { ...options, ...groupOptions }))
+    : Array.from({ length: options.groupCount ?? 1 }, () => waveformGroup(explicitVr, options));
   const waveformSequence = sequence("54000100", groups, explicitVr, options.undefinedSequences === true);
 
   // Data Set Data Elements are serialized in ascending tag order.

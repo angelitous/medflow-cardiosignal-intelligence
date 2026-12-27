@@ -1,0 +1,445 @@
+{
+  "schema_version": "cardiosignal.device-profile/2.0",
+  "profile_id": "ge-healthcare.mac5.v3.00-sp01",
+  "profile_status": "partially_characterized",
+  "evidence": [
+    {
+      "evidence_id": "ge-mac5-doc3354165-rev1",
+      "kind": "manufacturer_conformance_statement",
+      "title": "MAC 5 V3.00 SP01 DICOM Conformance Statement",
+      "document_id": "DOC3354165",
+      "revision": "1",
+      "source_uri": "https://www.gehealthcare.com/content/dam/gehc/global/products/interoperability/interoperability-dicom/diagnostic-ecg/documents/GEHC-DICOM-Conformance_MAC5_DOC3354165_Rev1.pdf",
+      "retrieved_at": "2026-12-27",
+      "pages": [
+        2,
+        5,
+        37,
+        92,
+        97,
+        98,
+        99
+      ],
+      "content_sha256": null,
+      "content_sha256_status": "NOT_CALCULATED",
+      "reuse_policy": "reference_only_original_form_with_attribution"
+    }
+  ],
+  "identity": {
+    "manufacturer": {
+      "status": "PRESENT",
+      "value": "GE HealthCare",
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    "model_names": {
+      "status": "PRESENT",
+      "value": [
+        "MAC 5 A4",
+        "MAC 5 A5",
+        "MAC 5 Lite"
+      ],
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    "hardware_revision": {
+      "status": "UNKNOWN",
+      "value": null,
+      "evidence_ref": null
+    },
+    "software_version": {
+      "status": "PRESENT",
+      "value": "V3.00 SP01",
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    "dicom_implementation_version": {
+      "status": "PRESENT",
+      "value": "MAC5 3.00 SP01",
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    "device_serial_number": {
+      "status": "UNKNOWN",
+      "value": null,
+      "evidence_ref": null
+    }
+  },
+  "interfaces": {
+    "modality": {
+      "status": "PRESENT",
+      "value": "ECG",
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    },
+    "sop_classes": [
+      {
+        "uid": "1.2.840.10008.5.1.4.1.1.9.1.1",
+        "name": "12-Lead ECG Waveform Storage",
+        "service_user_scu": {
+          "status": "PRESENT",
+          "value": true,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "service_provider_scp": {
+          "status": "PRESENT",
+          "value": false,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      {
+        "uid": "1.2.840.10008.5.1.4.1.1.9.1.2",
+        "name": "General ECG Waveform Storage",
+        "service_user_scu": {
+          "status": "PRESENT",
+          "value": true,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "service_provider_scp": {
+          "status": "PRESENT",
+          "value": false,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      }
+    ],
+    "transfer_syntaxes": [
+      {
+        "uid": "1.2.840.10008.1.2",
+        "name": "Implicit VR Little Endian",
+        "device_support": {
+          "status": "PRESENT",
+          "value": true,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "cardiosignal_parser_support": "SUPPORTED",
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      {
+        "uid": "1.2.840.10008.1.2.1",
+        "name": "Explicit VR Little Endian",
+        "device_support": {
+          "status": "PRESENT",
+          "value": true,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "cardiosignal_parser_support": "SUPPORTED",
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      {
+        "uid": "1.2.840.10008.1.2.2",
+        "name": "Explicit VR Big Endian (Retired)",
+        "device_support": {
+          "status": "PRESENT",
+          "value": true,
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "cardiosignal_parser_support": "NOT_SUPPORTED",
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      }
+    ],
+    "compression_support": {
+      "status": "PRESENT",
+      "value": false,
+      "evidence_ref": "ge-mac5-doc3354165-rev1"
+    }
+  },
+  "waveform_profiles": [
+    {
+      "profile_id": "ge-mac5-12-lead",
+      "sop_class_uid": "1.2.840.10008.5.1.4.1.1.9.1.1",
+      "channels": [
+        {
+          "index": 1,
+          "label": "I",
+          "source_code": {
+            "code_value": "5.6.3-9-1",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "I"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 2,
+          "label": "II",
+          "source_code": {
+            "code_value": "5.6.3-9-2",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "II"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 3,
+          "label": "III",
+          "source_code": {
+            "code_value": "5.6.3-9-61",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "III"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 4,
+          "label": "aVR",
+          "source_code": {
+            "code_value": "5.6.3-9-62",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "aVR"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 5,
+          "label": "aVL",
+          "source_code": {
+            "code_value": "5.6.3-9-63",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "aVL"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 6,
+          "label": "aVF",
+          "source_code": {
+            "code_value": "5.6.3-9-64",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "aVF"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 7,
+          "label": "V1",
+          "source_code": {
+            "code_value": "5.6.3-9-3",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V1"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 8,
+          "label": "V2",
+          "source_code": {
+            "code_value": "5.6.3-9-4",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V2"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 9,
+          "label": "V3",
+          "source_code": {
+            "code_value": "5.6.3-9-5",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V3"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 10,
+          "label": "V4",
+          "source_code": {
+            "code_value": "5.6.3-9-6",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V4"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 11,
+          "label": "V5",
+          "source_code": {
+            "code_value": "5.6.3-9-7",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V5"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        {
+          "index": 12,
+          "label": "V6",
+          "source_code": {
+            "code_value": "5.6.3-9-8",
+            "coding_scheme": "SCPECG",
+            "coding_scheme_version": "1.3",
+            "code_meaning": "V6"
+          },
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      ],
+      "groups": [
+        {
+          "originality": {
+            "status": "PRESENT",
+            "value": "ORIGINAL",
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "number_of_channels": {
+            "status": "PRESENT",
+            "value": 12,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "number_of_samples": {
+            "status": "PRESENT",
+            "value": 10000,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "sampling_frequency_hz": {
+            "status": "PRESENT",
+            "value": 1000,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "waveform_bits_allocated": {
+            "status": "PRESENT",
+            "value": 16,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "waveform_bits_stored": {
+            "status": "PRESENT",
+            "value": 16,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "sample_interpretation": {
+            "status": "PRESENT",
+            "value": "SS",
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          }
+        },
+        {
+          "originality": {
+            "status": "PRESENT",
+            "value": "DERIVED",
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "number_of_channels": {
+            "status": "PRESENT",
+            "value": 12,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "number_of_samples": {
+            "status": "PRESENT",
+            "value": 1200,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "sampling_frequency_hz": {
+            "status": "PRESENT",
+            "value": 1000,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "waveform_bits_allocated": {
+            "status": "PRESENT",
+            "value": 16,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "waveform_bits_stored": {
+            "status": "PRESENT",
+            "value": 16,
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          },
+          "sample_interpretation": {
+            "status": "PRESENT",
+            "value": "SS",
+            "evidence_ref": "ge-mac5-doc3354165-rev1"
+          }
+        }
+      ],
+      "channel_sensitivity": {
+        "status": "PRESENT",
+        "value": 4.88,
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      "channel_sensitivity_unit": {
+        "status": "PRESENT",
+        "value": {
+          "code_value": "uV",
+          "coding_scheme_designator": "UCUM",
+          "coding_scheme_version": "1.4",
+          "code_meaning": "microvolt"
+        },
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      "channel_sensitivity_correction_factor": {
+        "status": "PRESENT",
+        "value": 1,
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      "channel_baseline": {
+        "status": "PRESENT",
+        "value": 0,
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      "channel_sample_skew": {
+        "status": "PRESENT",
+        "value": 0,
+        "evidence_ref": "ge-mac5-doc3354165-rev1"
+      },
+      "channel_status": {
+        "status": "UNKNOWN",
+        "value": null,
+        "evidence_ref": null
+      },
+      "filter_options": {
+        "low_frequency_hz": {
+          "status": "PRESENT",
+          "value": [
+            0.04,
+            0.56
+          ],
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "high_frequency_hz": {
+          "status": "PRESENT",
+          "value": [
+            150,
+            300
+          ],
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        },
+        "notch_frequency_hz": {
+          "status": "PRESENT",
+          "value": [
+            0,
+            50,
+            60
+          ],
+          "evidence_ref": "ge-mac5-doc3354165-rev1"
+        }
+      }
+    }
+  ],
+  "evidence_assessment": {
+    "manufacturer_conformance_statement_review": "PASS",
+    "actual_device_instance": "NOT_RUN",
+    "file_integrity": "NOT_RUN",
+    "format_validity": "NOT_RUN",
+    "parser_correctness": "NOT_RUN",
+    "decoder_correctness": "NOT_RUN",
+    "cross_parser_concordance": "NOT_RUN",
+    "waveform_integrity": "NOT_RUN",
+    "units": "NOT_ESTABLISHED",
+    "physical_calibration": "NOT_ESTABLISHED",
+    "metrology": "NOT_ESTABLISHED",
+    "external_device_interoperability": "NOT_RUN",
+    "clinical_validation": "NOT_ESTABLISHED"
+  },
+  "known_limitations": [
+    "This profile is based on manufacturer documentation; no physical MAC 5 device or device-generated DICOM instance has been tested.",
+    "The published statement covers MAC 5 A4, MAC 5 A5 and MAC 5 Lite under software V3.00 SP01; it does not identify an individual serial number or hardware revision.",
+    "The statement declares Explicit VR Big Endian support, but the current CardioSignal Part 10 parser rejects that retired Transfer Syntax UID.",
+    "The documented channel sources use SCPECG coding scheme version 1.3. Preserve these source codes; do not apply the Phase 5D MDC-only CID 3001 fixture subset as a universal gate.",
+    "The documented filter values are selectable/configurable alternatives, not proof of the filters active on a specific acquired instance.",
+    "The documented 4.88 uV sensitivity and correction factor are conversion metadata, not a traceable physical calibration certificate or an independent measurement of the device.",
+    "No raw vendor waveform samples, external parser comparison, hardware metrology, diagnostic-quality assessment or clinical validation are established by this profile."
+  ]
+}

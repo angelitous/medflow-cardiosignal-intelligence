@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/cardiosignal/contracts/v2/device-profile.schema.json",
+  "title": "CardioSignal Device Interoperability Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_status",
+    "evidence",
+    "identity",
+    "interfaces",
+    "waveform_profiles",
+    "evidence_assessment",
+    "known_limitations"
+  ],
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value",
+        "evidence_ref"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PRESENT",
+            "ABSENT",
+            "UNKNOWN",
+            "NOT_APPLICABLE",
+            "INVALID",
+            "REQUIRES_REVIEW"
+          ]
+        },
+        "value": {},
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "validation_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NOT_RUN",
+        "NOT_ESTABLISHED",
+        "NOT_APPLICABLE",
+        "REQUIRES_REVIEW"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "cardiosignal.device-profile/2.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_status": {
+      "enum": [
+        "uncharacterized",
+        "partially_characterized",
+        "characterized",
+        "retired"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "kind",
+          "title",
+          "document_id",
+          "revision",
+          "source_uri",
+          "retrieved_at",
+          "pages",
+          "content_sha256",
+          "content_sha256_status",
+          "reuse_policy"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "manufacturer_conformance_statement",
+              "manufacturer_implementation_guide",
+              "device_export",
+              "physical_test_report",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "document_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "content_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "content_sha256_status": {
+            "enum": [
+              "CALCULATED",
+              "NOT_CALCULATED"
+            ]
+          },
+          "reuse_policy": {
+            "enum": [
+              "reference_only_original_form_with_attribution",
+              "redistributable",
+              "restricted",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "model_names",
+        "hardware_revision",
+        "software_version",
+        "dicom_implementation_version",
+        "device_serial_number"
+      ],
+      "properties": {
+        "manufacturer": {
+          "$ref": "#/$defs/observation"
+        },
+        "model_names": {
+          "$ref": "#/$defs/observation"
+        },
+        "hardware_revision": {
+          "$ref": "#/$defs/observation"
+        },
+        "software_version": {
+          "$ref": "#/$defs/observation"
+        },
+        "dicom_implementation_version": {
+          "$ref": "#/$defs/observation"
+        },
+        "device_serial_number": {
+          "$ref": "#/$defs/observation"
+        }
+      }
+    },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "sop_classes",
+        "transfer_syntaxes",
+        "compression_support"
+      ],
+      "properties": {
+        "modality": {
+          "$ref": "#/$defs/observation"
+        },
+        "sop_classes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uid",
+              "name",
+              "service_user_scu",
+              "service_provider_scp",
+              "evidence_ref"
+            ],
+            "properties": {
+              "uid": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "service_user_scu": {
+                "$ref": "#/$defs/observation"
+              },
+              "service_provider_scp": {
+                "$ref": "#/$defs/observation"
+              },
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "transfer_syntaxes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uid",
+              "name",
+              "device_support",
+              "cardiosignal_parser_support",
+              "evidence_ref"
+            ],
+            "properties": {
+              "uid": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "device_support": {
+                "$ref": "#/$defs/observation"
+              },
+              "cardiosignal_parser_support": {
+                "enum": [
+                  "SUPPORTED",
+                  "NOT_SUPPORTED",
+                  "NOT_ASSESSED"
+                ]
+              },
+              "evidence_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "compression_support": {
+          "$ref": "#/$defs/observation"
+        }
+      }
+    },
+    "waveform_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "sop_class_uid",
+          "channels",
+          "groups",
+          "channel_sensitivity",
+          "channel_sensitivity_unit",
+          "channel_sensitivity_correction_factor",
+          "channel_baseline",
+          "channel_sample_skew",
+          "channel_status",
+          "filter_options"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sop_class_uid": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)+$"
+          },
+          "channels": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index",
+                "label",
+                "source_code",
+                "evidence_ref"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_code": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code_value",
+                    "coding_scheme",
+                    "coding_scheme_version",
+                    "code_meaning"
+                  ],
+                  "properties": {
+                    "code_value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "coding_scheme": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "coding_scheme_version": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "code_meaning": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "evidence_ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "groups": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "originality",
+                "number_of_channels",
+                "number_of_samples",
+                "sampling_frequency_hz",
+                "waveform_bits_allocated",
+                "waveform_bits_stored",
+                "sample_interpretation"
+              ],
+              "properties": {
+                "originality": {
+                  "$ref": "#/$defs/observation"
+                },
+                "number_of_channels": {
+                  "$ref": "#/$defs/observation"
+                },
+                "number_of_samples": {
+                  "$ref": "#/$defs/observation"
+                },
+                "sampling_frequency_hz": {
+                  "$ref": "#/$defs/observation"
+                },
+                "waveform_bits_allocated": {
+                  "$ref": "#/$defs/observation"
+                },
+                "waveform_bits_stored": {
+                  "$ref": "#/$defs/observation"
+                },
+                "sample_interpretation": {
+                  "$ref": "#/$defs/observation"
+                }
+              }
+            }
+          },
+          "channel_sensitivity": {
+            "$ref": "#/$defs/observation"
+          },
+          "channel_sensitivity_unit": {
+            "$ref": "#/$defs/observation"
+          },
+          "channel_sensitivity_correction_factor": {
+            "$ref": "#/$defs/observation"
+          },
+          "channel_baseline": {
+            "$ref": "#/$defs/observation"
+          },
+          "channel_sample_skew": {
+            "$ref": "#/$defs/observation"
+          },
+          "channel_status": {
+            "$ref": "#/$defs/observation"
+          },
+          "filter_options": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "low_frequency_hz",
+              "high_frequency_hz",
+              "notch_frequency_hz"
+            ],
+            "properties": {
+              "low_frequency_hz": {
+                "$ref": "#/$defs/observation"
+              },
+              "high_frequency_hz": {
+                "$ref": "#/$defs/observation"
+              },
+              "notch_frequency_hz": {
+                "$ref": "#/$defs/observation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer_conformance_statement_review",
+        "actual_device_instance",
+        "file_integrity",
+        "format_validity",
+        "parser_correctness",
+        "decoder_correctness",
+        "cross_parser_concordance",
+        "waveform_integrity",
+        "units",
+        "physical_calibration",
+        "metrology",
+        "external_device_interoperability",
+        "clinical_validation"
+      ],
+      "properties": {
+        "manufacturer_conformance_statement_review": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "actual_device_instance": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "file_integrity": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "format_validity": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "parser_correctness": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "decoder_correctness": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "cross_parser_concordance": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "waveform_integrity": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "units": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "physical_calibration": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "metrology": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "external_device_interoperability": {
+          "$ref": "#/$defs/validation_status"
+        },
+        "clinical_validation": {
+          "$ref": "#/$defs/validation_status"
+        }
+      }
+    },
+    "known_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
