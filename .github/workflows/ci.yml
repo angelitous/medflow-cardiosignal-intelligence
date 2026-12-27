@@ -33,3 +33,5 @@ jobs:
         run: npm run test:dicom:cross-parser
       - name: File Meta and Waveform IOD preflight with independent validators
         run: npm run test:dicom:iod
+      - name: Complete ECG SOP Class mandatory-module fixtures
+        run: npm run test:dicom:full-iod

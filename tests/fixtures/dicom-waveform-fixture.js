@@ -41,6 +41,47 @@ function element(tag, vr, value, explicitVr) {
   return Buffer.concat([head, vrBytes, length, bytes]);
 }
 
+function elementTagNumber(encodedElement) {
+  const group = encodedElement.readUInt16LE(0);
+  const element = encodedElement.readUInt16LE(2);
+  return group * 0x10000 + element;
+}
+
+function sortDataSetElements(elements) {
+  return [...elements].sort((left, right) => elementTagNumber(left) - elementTagNumber(right));
+}
+
+function codeItem(explicitVr, codeValue, codingSchemeDesignator, codeMeaning) {
+  return Buffer.concat([
+    element("00080100", "SH", text(codeValue), explicitVr),
+    element("00080102", "SH", text(codingSchemeDesignator), explicitVr),
+    element("00080104", "LO", text(codeMeaning), explicitVr),
+  ]);
+}
+
+function twelveLeadAcquisitionContext(explicitVr) {
+  const conceptName = sequence("0040A043", [
+    codeItem(explicitVr, "10:11264", "MDC", "Lead System"),
+  ], explicitVr);
+  const conceptValue = sequence("0040A168", [
+    codeItem(explicitVr, "10:11265", "MDC", "Standard 12-lead positions, electrodes placed individually"),
+  ], explicitVr);
+  const itemData = Buffer.concat([
+    element("0040A010", "CS", text("CONTAINS"), explicitVr),
+    element("0040A040", "CS", text("CODE"), explicitVr),
+    conceptName,
+    conceptValue,
+  ]);
+  return sequence("00400555", [itemData], explicitVr);
+}
+
+const ECG_WAVEFORM_SOP_CLASS_UIDS = Object.freeze({
+  "12_LEAD": "1.2.840.10008.5.1.4.1.1.9.1.1",
+  "GENERAL": "1.2.840.10008.5.1.4.1.1.9.1.2",
+  "AMBULATORY": "1.2.840.10008.5.1.4.1.1.9.1.3",
+  "GENERAL_32_BIT": "1.2.840.10008.5.1.4.1.1.9.1.4",
+});
+
 function u16(value) { const b = Buffer.alloc(2); b.writeUInt16LE(value, 0); return b; }
 function u32(value) { const b = Buffer.alloc(4); b.writeUInt32LE(value, 0); return b; }
 function text(value) { return Buffer.from(String(value), "ascii"); }
@@ -227,7 +268,20 @@ export function buildDicomWaveformFixture(options = {}) {
     element("00080018", "UI", text(sopInstanceUID), explicitVr),
   ];
 
-  const device = options.deviceProvenance ?? {};
+  const is32BitEcg = sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL_32_BIT;
+  const device = options.completeIod
+    ? {
+        acquisitionDate: "20261227",
+        acquisitionDateTime: "20261227001500",
+        acquisitionTime: "001500",
+        modality: "ECG",
+        manufacturer: is32BitEcg ? "SYNTHETIC ECG DEVICE" : "",
+        manufacturerModelName: is32BitEcg ? "Synthetic ECG Generator" : undefined,
+        deviceSerialNumber: is32BitEcg ? "SYNTHETIC-DEVICE-001" : undefined,
+        softwareVersions: is32BitEcg ? ["fixture-1.0"] : undefined,
+        ...options.deviceProvenance,
+      }
+    : options.deviceProvenance ?? {};
   const deviceElements = [
     ["00080022", "DA", "acquisitionDate"], ["0008002A", "DT", "acquisitionDateTime"],
     ["00080032", "TM", "acquisitionTime"], ["00080060", "CS", "modality"],
@@ -241,13 +295,41 @@ export function buildDicomWaveformFixture(options = {}) {
     if (value !== undefined) datasetElements.push(element(tag, vr, text(Array.isArray(value) ? value.join("\\") : value), explicitVr));
   }
 
+  if (options.completeIod) {
+    const type2 = [
+      ["00080020", "DA"], ["00080030", "TM"], ["00080050", "SH"], ["00080090", "PN"],
+      ["00100010", "PN"], ["00100020", "LO"], ["00100030", "DA"], ["00100040", "CS"],
+      ["00200010", "SH"], ["00200011", "IS"],
+    ];
+    for (const [tag, vr] of type2) datasetElements.push(element(tag, vr, Buffer.alloc(0), explicitVr));
+    datasetElements.push(
+      element("00080023", "DA", text("20261227"), explicitVr),
+      element("00080033", "TM", text("001500"), explicitVr),
+      element("0020000D", "UI", text("2.25.123456789012345678901234567890123457"), explicitVr),
+      element("0020000E", "UI", text("2.25.123456789012345678901234567890123458"), explicitVr),
+      element("00200013", "IS", text("1"), explicitVr),
+    );
+    if (sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL_32_BIT) {
+      if (!device.manufacturerModelName || !device.deviceSerialNumber || !device.softwareVersions) {
+        throw new TypeError("The General 32-bit ECG fixture requires non-empty Enhanced General Equipment attributes.");
+      }
+      // These Enhanced General Equipment Type 1 attributes were emitted in
+      // datasetElements above from the device profile; avoid duplicate tags.
+    }
+    if (sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"]) {
+      datasetElements.push(twelveLeadAcquisitionContext(explicitVr));
+    } else if (sopClassUID !== ECG_WAVEFORM_SOP_CLASS_UIDS.AMBULATORY) {
+      datasetElements.push(sequence("00400555", [], explicitVr));
+    }
+  }
+
   if (options.acquisitionTimeSynchronized !== undefined) {
     datasetElements.push(element("00181800", "CS", text(options.acquisitionTimeSynchronized), explicitVr));
   }
   datasetElements.push(waveformSequence);
   if (options.duplicateSopClass) datasetElements.push(element("00080016", "UI", text(sopClassUID), explicitVr));
 
-  const dataset = Buffer.concat(datasetElements);
+  const dataset = Buffer.concat(sortDataSetElements(datasetElements));
   const encodedDataset = transferSyntaxUID === "1.2.840.10008.1.2.1.99" ? deflateRawSync(dataset) : dataset;
   return Buffer.concat([Buffer.alloc(128), Buffer.from("DICM"), fileMeta(transferSyntaxUID, sopClassUID, sopInstanceUID, options), encodedDataset]);
 }
@@ -258,3 +340,32 @@ export const FIXTURE_EXPECTED = Object.freeze({
   signed16Samples: Object.freeze([1, -2, 3]),
   unsigned8Samples: Object.freeze([1, 0, 3]),
 });
+
+export function buildCompleteDicomEcgIodFixture(options = {}) {
+  const sopClassUID = options.sopClassUID ?? ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"];
+  const is32Bit = sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS.GENERAL_32_BIT;
+  const isAmbulatory = sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS.AMBULATORY;
+  const defaults = {
+    completeIod: true,
+    sopClassUID,
+    transferSyntaxUID: "1.2.840.10008.1.2.1",
+    interpretation: is32Bit ? "SL" : isAmbulatory ? "SS" : "SS",
+    bitsAllocated: is32Bit ? 32 : 16,
+    bitsStored: is32Bit ? 32 : 16,
+    samplingFrequencyHz: isAmbulatory ? 250 : 500,
+    sampleCount: 3,
+    channelCount: 1,
+    includeChannelSourceSequence: true,
+    channelSourceCodeValue: "2:2",
+    channelSourceCodeMeaning: "Lead II",
+    channelSourceCodingScheme: "MDC",
+    channelTimeSkew: 0,
+    deviceProvenance: {},
+  };
+  if (![...Object.values(ECG_WAVEFORM_SOP_CLASS_UIDS)].includes(sopClassUID)) {
+    throw new RangeError("Unsupported ECG Waveform SOP Class UID for complete-IOD fixture.");
+  }
+  return buildDicomWaveformFixture({ ...defaults, ...options, completeIod: true, sopClassUID });
+}
+
+export { ECG_WAVEFORM_SOP_CLASS_UIDS };
