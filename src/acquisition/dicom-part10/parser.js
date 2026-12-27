@@ -73,7 +73,7 @@ const KEYWORDS = new Map([
   ["54000110", "channelMinimumValue"], ["54000112", "channelMaximumValue"],
   ["54001004", "waveformBitsAllocated"], ["54001006", "waveformSampleInterpretation"],
   ["5400100A", "waveformPaddingValue"], ["54001010", "waveformData"], ["00080100", "codeValue"],
-  ["00080102", "codingSchemeDesignator"], ["00080103", "codingSchemeVersion"], ["00080104", "codeMeaning"],
+  ["00080102", "codingSchemeDesignator"], ["00080104", "codeMeaning"],
   ["0040A043", "conceptNameCodeSequence"], ["0040A0B0", "referencedWaveformChannels"],
   ["0040A130", "temporalRangeType"], ["0040A132", "referencedSamplePositions"],
   ["0040A138", "referencedTimeOffsetsSeconds"], ["0040A13A", "referencedDateTimes"],
