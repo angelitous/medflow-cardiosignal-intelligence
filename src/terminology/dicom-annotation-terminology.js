@@ -24,8 +24,11 @@ function extractCodeIdentity(entry) {
   if (field === "codeValue" && value.length > 16) {
     return { valid: false, reason: "SHORT_CODE_VALUE_EXCEEDS_SH_LENGTH", identity: null };
   }
-  if (field === "codeValue" && /^(urn:|https?:\/\/)/i.test(value)) {
+  if ((field === "codeValue" || field === "longCodeValue") && /^(urn:|https?:\/\/)/i.test(value)) {
     return { valid: false, reason: "URN_OR_URL_MUST_USE_URN_CODE_VALUE", identity: null };
+  }
+  if (field === "urnCodeValue" && !/^(urn:|https?:\/\/)/i.test(value)) {
+    return { valid: false, reason: "URN_CODE_VALUE_MUST_BE_URN_OR_URL", identity: null };
   }
   return {
     valid: true,

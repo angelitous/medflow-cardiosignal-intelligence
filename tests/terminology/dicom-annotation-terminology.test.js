@@ -123,7 +123,7 @@ test("Concept Code and Modifier do not inherit Concept Name CID 3335", () => {
 
 test("Long Code Value and URN Code Value are preserved without false base-table membership", () => {
   const long = resolveDicomCodeEntry({
-    longCodeValue: "urn:oid:1.2.3.4.5.6.7.8.9", codingSchemeDesignator: "99VENDOR"
+    longCodeValue: "vendor-ecg-annotation-concept-value-longer-than-sixteen-chars", codingSchemeDesignator: "99VENDOR"
   }, { role: "concept_name" });
   const urn = resolveDicomCodeEntry({ urnCodeValue: "urn:oid:1.2.3.4.5.6.7.8.9" }, { role: "concept_name" });
   assert.equal(long.code_identity.value_form, "longCodeValue");
@@ -171,4 +171,16 @@ test("published base term set is internally unique and anchored to CID 3335 meta
   assert.equal(group.terms.length, 95);
   assert.equal(new Set(group.terms.map((term) => term.term_id)).size, group.terms.length);
   assert.equal(new Set(group.terms.map((term) => term.code_value)).size, group.terms.length);
+});
+
+
+test("Long Code Value cannot carry a URN and URN Code Value must identify a URN or URL", () => {
+  const wrongLong = resolveDicomCodeEntry({
+    longCodeValue: "urn:oid:1.2.3.4.5", codingSchemeDesignator: "99VENDOR"
+  }, { role: "concept_name" });
+  const wrongUrn = resolveDicomCodeEntry({
+    urnCodeValue: "plain-text-code"
+  }, { role: "concept_name" });
+  assert.equal(wrongLong.identity_validation, "URN_OR_URL_MUST_USE_URN_CODE_VALUE");
+  assert.equal(wrongUrn.identity_validation, "URN_CODE_VALUE_MUST_BE_URN_OR_URL");
 });
