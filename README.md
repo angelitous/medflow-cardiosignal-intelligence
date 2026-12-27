@@ -75,3 +75,6 @@ A separate, versioned terminology registry and resolver preserve Code Sequence M
 
 The GE MAC 5 V3.00 SP01 documentation profile now carries a bounded, evidence-referenced inventory of 59 coded-value rows from DOC3354165 Rev. 1. Sequence context and Coding Scheme Version are preserved independently; unresolved source rows remain unscoped, and duplicate QTc code identity is surfaced for review. The lookup does not treat Code Meaning as identity, unknown-to-profile values as invalid, or documentation as proof of physical-device compatibility. See [Phase 5E.4 validation record](docs/validation/phase5e4-manufacturer-coded-value-profile.md).
 
+## Phase 5E.5 — MAC 5 vendor-instance harness
+
+A local single-file harness now compares a reported MAC 5 12-lead Part 10 export with the exact DOC3354165 Rev. 1 waveform profile and cross-checks file and per-channel sample digests against an independent pydicom parse. It excludes patient identifiers and raw samples from the emitted report. DICOM metadata cannot authenticate a physical device; a user attestation remains explicitly unverified. CI uses synthetic fixtures only. See [Phase 5E.5 harness protocol](docs/validation/phase5e5-mac5-vendor-instance-harness.md).
