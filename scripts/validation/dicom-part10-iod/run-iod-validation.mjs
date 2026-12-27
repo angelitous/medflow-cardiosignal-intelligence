@@ -74,14 +74,17 @@ async function main() {
     assert.equal(versions[0], "20260927", "Pinned dicom3tools wheel");
     assert.equal(versions[1], "3.0.2", "Pinned pydicom release");
 
-    const dcmtkVersion = run("dcmdump", ["--version"]);
-    assert.equal(dcmtkVersion.status, 0, "DCMTK dcmdump --version must execute");
-    const dcmtkVersionLine = dcmtkVersion.output.split(/\r?\n/).find((line) => /version/i.test(line)) ?? dcmtkVersion.output.trim().split(/\r?\n/)[0];
+    const dcmtkPackage = run("dpkg-query", ["-W", "-f=" + "$" + "{Version}", "dcmtk"]);
+    assert.equal(dcmtkPackage.status, 0, "DCMTK package version query must execute");
+    const dcmtkVersion = dcmtkPackage.stdout.trim();
+    assert.ok(dcmtkVersion.length > 0, "DCMTK version must be recorded");
 
     const external = [];
     for (const record of records) {
       const iod = run("dciodvfy", [record.path]);
       assert.ok(iod.output.trim().length > 0 || iod.status === 0, record.id + ": dciodvfy produced no observable result");
+      assert.ok(!/Tags out of order|not valid DICOM|wrong transfer syntax|missing SOPInstanceUID/i.test(iod.output),
+        record.id + ": dciodvfy reported malformed serialization rather than an IOD finding: " + iod.output.slice(0, 500));
       external.push({
         fixture: record.id,
         tool: "dciodvfy",
@@ -94,6 +97,12 @@ async function main() {
     for (const record of [records[0], records[5]]) {
       const dump = run("dcmdump", ["+P", "003A,0208", record.path]);
       assert.equal(dump.status, 0, record.id + ": DCMTK dcmdump structural read");
+      assert.ok(!/Dataset not in ascending tag order/i.test(dump.output), record.id + ": DCMTK detected out-of-order tags.");
+      if (record.id === "core-waveform-baseline") {
+        assert.match(dump.output, /003a,0208/i, "DCMTK should display Channel Source Sequence in the baseline.");
+      } else {
+        assert.doesNotMatch(dump.output, /003a,0208/i, "Missing-source fixture should not contain Channel Source Sequence.");
+      }
       external.push({
         fixture: record.id,
         tool: "dcmdump",
@@ -108,7 +117,7 @@ async function main() {
       fullIodConformance: "NOT_ESTABLISHED",
       clinicalValidation: "NOT_PERFORMED",
       physicalCalibration: "NOT_PERFORMED",
-      versions: { dicom3tools: versions[0], pydicom: versions[1], dcmtk: dcmtkVersionLine },
+      versions: { dicom3tools: versions[0], pydicom: versions[1], dcmtk: dcmtkVersion },
       fixtureCount: records.length,
       corePreflightBaseline: "PASS",
       negativeCasesVerified: records.length - 1,
