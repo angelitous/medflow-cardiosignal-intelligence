@@ -149,3 +149,32 @@ test("rejects samples outside the channel-specific Waveform Bits Stored range", 
     waveformSamples: [-2048, 128, -1, 0, 2047, 127],
   })), /outside the 8-bit signed Waveform Bits Stored range/);
 });
+
+test("Part 10 adapter attaches Channel Status assessment without mutating samples or decoder conversion", () => {
+  const bytes = buildDicomWaveformFixture({
+    channelStatus: "UNCALIBRATED",
+    waveformSamples: [1, -2, 3],
+    sensitivity: 0.5,
+    sensitivityCorrectionFactor: 1,
+    channelBaseline: 0,
+  });
+  const result = decodeDicomPart10Waveforms(bytes);
+  const channel = result.waveformGroups[0].decoded.channels[0];
+  const assessment = channel.channel_status_assessment;
+  assert.equal(channel.channel_status, "UNCALIBRATED");
+  assert.deepEqual(channel.raw_samples, [1, -2, 3]);
+  assert.deepEqual(channel.physical_calibration.samples_millivolts, [0.5, -1, 1.5]);
+  assert.equal(assessment.channel_disposition, "REQUIRES_REVIEW");
+  assert.equal(assessment.metrology_disposition, "UNCALIBRATED_REPORTED");
+  assert.equal(assessment.physical_conversion_status, "CONVERSION_APPLIED_FROM_DICOM_METADATA");
+  assert.equal(assessment.preservation.physical_calibration_verified, false);
+  assert.equal(assessment.preservation.raw_samples, "UNCHANGED");
+});
+
+test("Part 10 adapter does not infer OK when optional Channel Status is absent", () => {
+  const result = decodeDicomPart10Waveforms(buildDicomWaveformFixture());
+  const assessment = result.waveformGroups[0].decoded.channels[0].channel_status_assessment;
+  assert.equal(assessment.source_attribute.field_state, "NOT_REPORTED");
+  assert.equal(assessment.channel_disposition, "NOT_ASSESSED");
+  assert.equal(assessment.metrology_disposition, "DICOM_METADATA_CONVERSION_ONLY");
+});

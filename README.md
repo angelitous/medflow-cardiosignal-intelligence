@@ -61,3 +61,7 @@ This is a constrained ECG acquisition spike, not a general DICOM parser, complet
 An additive `cardiosignal.device-profile/2.0` contract now records each capability observation with an explicit evidence state and reference. The first documentation-only profile is GE HealthCare MAC 5 V3.00 SP01; it preserves the manufacturer-declared SCPECG 1.3 channel source codes and records the Explicit VR Big Endian parser gap. A strict-match registry resolves reported manufacturer/model/software-version combinations without claiming device authentication or interoperability.
 
 A profile-derived **synthetic** DICOM fixture exercises the existing Part 10 parser and Phase 3 decoder with two 12-channel multiplex groups. This is software integration evidence only: no actual device file, traceable physical calibration, metrology acceptance or clinical validation is claimed. See [Phase 5E device profile registry protocol](docs/validation/phase5e-device-profile-registry.md).
+
+## Phase 5E.1 — DICOM Channel Status disposition
+
+The Part 10 adapter adds a versioned channel-level assessment for DICOM Channel Status (003A,0205) without changing Phase 3 decoder outputs. Missing Type 3 status is NOT_ASSESSED, never assumed OK; UNCALIBRATED and UNZEROED remain explicit metrology limitations; TEST DATA, DISCONNECTED, QUESTIONABLE and INVALID receive separate conservative dispositions. Multi-valued and unknown terms are preserved. Annotation-based time intervals are not resolved yet. See [Channel Status disposition protocol](docs/validation/dicom-channel-status-disposition.md).

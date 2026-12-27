@@ -1,5 +1,6 @@
 import { decodeDicomWaveformMultiplex } from "../dicom-waveform/decode.js";
 import { parseDicomPart10 } from "./parser.js";
+import { assessDicomChannelStatus } from "../../metrology/dicom-channel-status.js";
 
 const SIGNED_SAMPLE_INTERPRETATIONS = new Set(["SB", "SS", "SL", "SV"]);
 
@@ -59,8 +60,16 @@ export function decodeDicomPart10Waveforms(input, options = {}) {
       waveformOriginality: group.waveformOriginality,
     });
     validatePerChannelStoredRanges(rawDecoded, bitsStoredByChannel, group.waveformSampleInterpretation);
+    const channelsWithStatusAssessment = Object.freeze(rawDecoded.channels.map((channel) => Object.freeze({
+      ...channel,
+      channel_status_assessment: assessDicomChannelStatus({
+        channelStatus: channel.channel_status,
+        physicalCalibrationStatus: channel.physical_calibration?.status ?? null,
+      }),
+    })));
     const decoded = Object.freeze({
       ...rawDecoded,
+      channels: channelsWithStatusAssessment,
       waveform_bits_stored: group.waveformBitsStored,
       waveform_bits_stored_by_channel: Object.freeze([...bitsStoredByChannel]),
     });

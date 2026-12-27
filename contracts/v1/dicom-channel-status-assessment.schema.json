@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardiosignal.local/contracts/v1/dicom-channel-status-assessment.schema.json",
+  "title": "CardioSignal DICOM Waveform Channel Status Assessment",
+  "description": "Versioned channel-level disposition generated from DICOM Channel Status (003A,0205). This policy does not validate IOD conformance, physical calibration, clinical signal quality, or annotation time intervals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_version",
+    "source_attribute",
+    "recognized_values",
+    "unrecognized_values",
+    "duplicate_values",
+    "status_consistency",
+    "channel_disposition",
+    "metrology_disposition",
+    "physical_conversion_status",
+    "preservation",
+    "rationale"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cardiosignal.dicom-channel-status-assessment/1.0"
+    },
+    "policy_version": {
+      "const": "dicom-waveform-channel-status-policy/1.0.0"
+    },
+    "source_attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "value_representation",
+        "field_state",
+        "reported_values",
+        "invalid_values"
+      ],
+      "properties": {
+        "tag": {
+          "const": "003A0205"
+        },
+        "value_representation": {
+          "const": "CS"
+        },
+        "field_state": {
+          "enum": [
+            "NOT_REPORTED",
+            "PRESENT",
+            "INVALID"
+          ]
+        },
+        "reported_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "invalid_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recognized_values": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OK",
+          "TEST DATA",
+          "DISCONNECTED",
+          "QUESTIONABLE",
+          "INVALID",
+          "UNCALIBRATED",
+          "UNZEROED"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "unrecognized_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "duplicate_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "status_consistency": {
+      "enum": [
+        "CONSISTENT",
+        "CONFLICTING_OK_WITH_NON_OK",
+        "UNRECOGNIZED_VALUE",
+        "INVALID_VALUE"
+      ]
+    },
+    "channel_disposition": {
+      "enum": [
+        "NOT_ASSESSED",
+        "STATUS_OK_ONLY",
+        "REQUIRES_REVIEW",
+        "EXCLUDE_TEST_DATA",
+        "EXCLUDE_CHANNEL",
+        "REJECT_CHANNEL"
+      ]
+    },
+    "metrology_disposition": {
+      "enum": [
+        "NOT_ESTABLISHED",
+        "DICOM_METADATA_CONVERSION_ONLY",
+        "UNCALIBRATED_REPORTED",
+        "UNZEROED_REPORTED",
+        "REQUIRES_REVIEW",
+        "NOT_ASSESSED_FOR_CHANNEL_DISPOSITION",
+        "PHYSICAL_UNIT_CONVERSION_UNAVAILABLE"
+      ]
+    },
+    "physical_conversion_status": {
+      "enum": [
+        "NOT_ASSESSED",
+        "CONVERSION_APPLIED_FROM_DICOM_METADATA",
+        "UNAVAILABLE_INCOMPLETE_METADATA",
+        "UNAVAILABLE_UNSUPPORTED_UNIT"
+      ]
+    },
+    "preservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_samples",
+        "decoder_physical_values",
+        "padding_mask",
+        "physical_calibration_verified"
+      ],
+      "properties": {
+        "raw_samples": {
+          "const": "UNCHANGED"
+        },
+        "decoder_physical_values": {
+          "const": "UNCHANGED"
+        },
+        "padding_mask": {
+          "const": "UNCHANGED"
+        },
+        "physical_calibration_verified": {
+          "const": false
+        }
+      }
+    },
+    "rationale": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
