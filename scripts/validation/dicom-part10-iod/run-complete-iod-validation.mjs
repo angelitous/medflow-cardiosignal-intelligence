@@ -14,11 +14,26 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PREFLIGHT = path.join(HERE, "sop_class_iod_preflight.py");
 
+const STANDARD_12_LEAD_SOURCES = [
+  ["2:1", "Lead I"],
+  ["2:2", "Lead II"],
+  ["2:61", "Lead III"],
+  ["2:62", "aVR, augmented voltage, right"],
+  ["2:63", "aVL, augmented voltage, left"],
+  ["2:64", "aVF, augmented voltage, foot"],
+  ["2:3", "Lead V1"],
+  ["2:4", "Lead V2"],
+  ["2:5", "Lead V3"],
+  ["2:6", "Lead V4"],
+  ["2:7", "Lead V5"],
+  ["2:8", "Lead V6"],
+];
+
 const positiveCases = [
   {
     id: "12-lead",
     sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"],
-    options: {},
+    options: { channelCount: 12 },
   },
   {
     id: "general-ecg",
@@ -43,6 +58,30 @@ const negativeCases = [
     sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"],
     options: { groupCount: 6 },
     expectedIssues: ["WAVEFORM_GROUP_COUNT_INVALID"],
+  },
+  {
+    id: "12-lead-too-many-channels",
+    sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"],
+    options: { channelCount: 14 },
+    expectedIssues: ["WAVEFORM_CHANNEL_COUNT_INVALID", "TOTAL_WAVEFORM_CHANNEL_COUNT_INVALID"],
+  },
+  {
+    id: "12-lead-invalid-cid-3001-source",
+    sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"],
+    options: {
+      channelSourceCodeValues: ["2:999"],
+      channelSourceCodeMeanings: ["Unsupported ECG lead"],
+    },
+    expectedIssues: ["CHANNEL_SOURCE_NOT_IN_CID_3001_TEST_SUBSET"],
+  },
+  {
+    id: "12-lead-cid-3001-code-meaning-mismatch",
+    sopClassUID: ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"],
+    options: {
+      channelSourceCodeValues: ["2:1"],
+      channelSourceCodeMeanings: ["Lead II"],
+    },
+    expectedIssues: ["CHANNEL_SOURCE_CODE_MEANING_MISMATCH"],
   },
   {
     id: "general-ecg-too-many-channels",
@@ -158,8 +197,26 @@ async function main() {
       const adapted = decodeDicomPart10Waveforms(bytes);
       assert.equal(adapted.dataset.sopClassUID, item.sopClassUID, item.id + ": SOP Class UID");
       assert.equal(adapted.waveformGroups.length, 1, item.id + ": multiplex group count");
-      assert.equal(adapted.waveformGroups[0].numberOfChannels, 1, item.id + ": channel count");
+      const expectedChannelCount = item.options.channelCount ?? 1;
+      assert.equal(adapted.waveformGroups[0].numberOfChannels, expectedChannelCount, item.id + ": channel count");
       assert.equal(adapted.iodValidation.status, "not_performed", item.id + ": parser must not silently claim IOD conformance");
+
+      if (item.id === "12-lead") {
+        const observedSources = preflight.channel_source_details.map((source) => [
+          source.code_value,
+          source.code_meaning,
+        ]);
+        assert.deepEqual(
+          observedSources,
+          STANDARD_12_LEAD_SOURCES,
+          "12-lead fixture must enumerate the canonical 12 CID 3001 lead source codes in order",
+        );
+        assert.equal(
+          new Set(observedSources.map(([codeValue]) => codeValue)).size,
+          12,
+          "12-lead fixture must not duplicate lead source codes",
+        );
+      }
 
       const iod = run("dciodvfy", [file], 90_000);
       assert.ok(iod.output.trim().length > 0, item.id + ": dciodvfy produced no output");
@@ -179,6 +236,8 @@ async function main() {
         id: item.id,
         sopClassUID: item.sopClassUID,
         byteLength: bytes.byteLength,
+        channelCount: adapted.waveformGroups[0].numberOfChannels,
+        channelSourceCodeValues: preflight.channel_source_details.map((source) => source.code_value),
         preflight: preflight.issue_codes.length === 0 ? "PASS" : "FAIL",
         dciodvfyExitCode: iod.status,
         dciodvfyErrorCount: errors.length,
@@ -232,9 +291,13 @@ async function main() {
         pydicomVersion,
         allFourFixturesHaveNoUnexpectedErrors: external.every((item) => item.unexpectedErrorCount === 0),
         knownEditionMismatchCount: external.reduce((sum, item) => sum + item.knownEditionMismatchFindings.length, 0),
+        dcm4cheDcmvalidate: {
+          status: "NOT_RUN",
+          reason: "dcmvalidate requires an explicit IOD XML definition; no edition-audited ECG Waveform IOD XML definitions are included in this repository.",
+        },
         results: external,
       },
-      fullIodConformanceClaim: "NOT_CLAIMED; the independent dciodvfy build predates the 2026e edition and this synthetic corpus does not evaluate every possible conditional/module detail",
+      fullIodConformanceClaim: "NOT_CLAIMED; local preflight covers the declared profile subset, dciodvfy is diagnostic and edition-limited, and dcm4che dcmvalidate has not been supplied with edition-audited ECG IOD XML definitions.",
       clinicalValidation: "NOT_PERFORMED",
       physicalCalibration: "NOT_PERFORMED",
     };

@@ -140,9 +140,15 @@ function codedUnits(explicitVr) {
 }
 
 function channelSource(explicitVr, options, channelIndex) {
-  const codeValue = options.channelSourceCodeValue ?? (channelIndex === 0 ? "2:2" : "2:1");
-  const codeMeaning = options.channelSourceCodeMeaning ?? (channelIndex === 0 ? "Lead II" : "Lead I");
-  const codingScheme = options.channelSourceCodingScheme ?? "MDC";
+  const codeValue = options.channelSourceCodeValues?.[channelIndex]
+    ?? options.channelSourceCodeValue
+    ?? (channelIndex === 0 ? "2:2" : "2:1");
+  const codeMeaning = options.channelSourceCodeMeanings?.[channelIndex]
+    ?? options.channelSourceCodeMeaning
+    ?? (channelIndex === 0 ? "Lead II" : "Lead I");
+  const codingScheme = options.channelSourceCodingSchemes?.[channelIndex]
+    ?? options.channelSourceCodingScheme
+    ?? "MDC";
   const sourceCode = Buffer.concat([
     element("00080100", "SH", text(codeValue), explicitVr),
     element("00080102", "SH", text(codingScheme), explicitVr),
@@ -351,7 +357,29 @@ export function buildCompleteDicomEcgIodFixture(options = {}) {
     bitsStored: is32Bit ? 32 : 16,
     samplingFrequencyHz: isAmbulatory ? 250 : 500,
     sampleCount: 3,
-    channelCount: 1,
+    channelCount: sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"] ? 12 : 1,
+    channelLabels: sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"]
+      ? ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
+      : undefined,
+    channelSourceCodeValues: sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"]
+      ? ["2:1", "2:2", "2:61", "2:62", "2:63", "2:64", "2:3", "2:4", "2:5", "2:6", "2:7", "2:8"]
+      : undefined,
+    channelSourceCodeMeanings: sopClassUID === ECG_WAVEFORM_SOP_CLASS_UIDS["12_LEAD"]
+      ? [
+          "Lead I",
+          "Lead II",
+          "Lead III",
+          "aVR, augmented voltage, right",
+          "aVL, augmented voltage, left",
+          "aVF, augmented voltage, foot",
+          "Lead V1",
+          "Lead V2",
+          "Lead V3",
+          "Lead V4",
+          "Lead V5",
+          "Lead V6",
+        ]
+      : undefined,
     includeChannelSourceSequence: true,
     channelSourceCodeValue: "2:2",
     channelSourceCodeMeaning: "Lead II",

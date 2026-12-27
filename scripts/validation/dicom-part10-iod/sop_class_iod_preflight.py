@@ -68,10 +68,22 @@ PROFILES = {
     },
 }
 
-# CID 3001 ECG Lead values used by this narrow synthetic corpus.
-CID_3001_USED_CODES = {
-    ("MDC", "2:1", "Lead I"),
-    ("MDC", "2:2", "Lead II"),
+# Exact CID 3001 entries used by the canonical 12-lead fixture and the
+# narrower single-channel fixtures. CID 3001 is extensible; this is not
+# represented as a complete implementation of the entire context group.
+CID_3001_TEST_CODES = {
+    ("MDC", "2:1"): "Lead I",
+    ("MDC", "2:2"): "Lead II",
+    ("MDC", "2:61"): "Lead III",
+    ("MDC", "2:62"): "aVR, augmented voltage, right",
+    ("MDC", "2:63"): "aVL, augmented voltage, left",
+    ("MDC", "2:64"): "aVF, augmented voltage, foot",
+    ("MDC", "2:3"): "Lead V1",
+    ("MDC", "2:4"): "Lead V2",
+    ("MDC", "2:5"): "Lead V3",
+    ("MDC", "2:6"): "Lead V4",
+    ("MDC", "2:7"): "Lead V5",
+    ("MDC", "2:8"): "Lead V6",
 }
 
 def add(issues, code, location, detail):
@@ -215,6 +227,7 @@ def inspect(path: pathlib.Path):
             "The multiplex group count is outside the selected SOP Class limits.")
 
     total_channels = 0
+    channel_source_details = []
     for group_index, group in enumerate(waveforms):
         loc = "Waveform.WaveformSequence[" + str(group_index) + "]"
         originality = getattr(group, "WaveformOriginality", None)
@@ -275,10 +288,21 @@ def inspect(path: pathlib.Path):
                 code = (str(getattr(source, "CodingSchemeDesignator", "")),
                         str(getattr(source, "CodeValue", "")),
                         str(getattr(source, "CodeMeaning", "")))
-                if code not in CID_3001_USED_CODES:
-                    add(issues, "CHANNEL_SOURCE_NOT_IN_CID_3001_USED_SUBSET",
+                channel_source_details.append({
+                    "channel_index": channel_index,
+                    "coding_scheme": code[0],
+                    "code_value": code[1],
+                    "code_meaning": code[2],
+                })
+                expected_meaning = CID_3001_TEST_CODES.get((code[0], code[1]))
+                if expected_meaning is None:
+                    add(issues, "CHANNEL_SOURCE_NOT_IN_CID_3001_TEST_SUBSET",
                         chloc + ".ChannelSourceSequence",
-                        "The fixture Channel Source must use one of its declared CID 3001 test codes.")
+                        "The fixture Channel Source is outside the explicitly tested CID 3001 subset.")
+                elif code[2] != expected_meaning:
+                    add(issues, "CHANNEL_SOURCE_CODE_MEANING_MISMATCH",
+                        chloc + ".ChannelSourceSequence",
+                        "Code Meaning does not match the selected CID 3001 coding scheme and Code Value.")
             has_time_skew = has_element(definition, "ChannelTimeSkew") and str(getattr(definition, "ChannelTimeSkew", "")).strip() != ""
             has_sample_skew = has_element(definition, "ChannelSampleSkew") and str(getattr(definition, "ChannelSampleSkew", "")).strip() != ""
             if not has_time_skew and not has_sample_skew:
@@ -309,6 +333,7 @@ def inspect(path: pathlib.Path):
         "sop_class_name": profile["name"],
         "issue_codes": [issue["code"] for issue in issues],
         "issues": issues,
+        "channel_source_details": channel_source_details,
     }
 
 def main():
