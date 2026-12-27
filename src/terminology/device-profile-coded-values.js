@@ -2,7 +2,7 @@ import { validateDeviceProfileV2 } from "../contracts/device-profile-v2.js";
 
 function normalizeTag(value) {
   if (typeof value !== "string") return null;
-  const normalized = value.replace(/[(),\\s]/g, "").toUpperCase();
+  const normalized = value.replace(/[(),\s]/g, "").toUpperCase();
   return /^[0-9A-F]{8}$/.test(normalized) ? normalized : null;
 }
 
