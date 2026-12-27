@@ -358,6 +358,40 @@
       "items": {
         "type": "string"
       }
+    },
+    "parser_failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "independent_preflight_status",
+        "independent_preflight_reason",
+        "independent_profile_status"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "independent_preflight_status": {
+          "enum": [
+            "PASS",
+            "FAILED",
+            "NOT_AVAILABLE"
+          ]
+        },
+        "independent_preflight_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "independent_profile_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
   }
 }
