@@ -70,3 +70,8 @@ The Part 10 adapter adds a versioned channel-level assessment for DICOM Channel 
 ## Phase 5E.3 — Governed DICOM annotation terminology
 
 A separate, versioned terminology registry and resolver preserve Code Sequence Macro identity, context-group provenance, extensions and role-specific SOP Class constraints. The CID 3335 snapshot records published base terms only; unknown members of its extensible set are retained for review rather than rejected. CID 82 measurement units are delegated to case-sensitive UCUM without claiming an embedded complete UCUM catalogue. Code Meaning is display-only, and no terminology resolution changes clinical interpretation or channel status. See [terminology governance protocol](docs/validation/dicom-channel-status-disposition.md#9-governed-annotation-terminology-registry--phase-5e3).
+
+## Phase 5E.4 — Manufacturer-documented coded-value profile
+
+The GE MAC 5 V3.00 SP01 documentation profile now carries a bounded, evidence-referenced inventory of 59 coded-value rows from DOC3354165 Rev. 1. Sequence context and Coding Scheme Version are preserved independently; unresolved source rows remain unscoped, and duplicate QTc code identity is surfaced for review. The lookup does not treat Code Meaning as identity, unknown-to-profile values as invalid, or documentation as proof of physical-device compatibility. See [Phase 5E.4 validation record](docs/validation/phase5e4-manufacturer-coded-value-profile.md).
+
